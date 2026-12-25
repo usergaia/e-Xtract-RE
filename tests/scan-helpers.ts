@@ -1,5 +1,6 @@
-import { existsSync } from 'node:fs';
-import { expect, test, type Page } from '@playwright/test';
+import { existsSync, readFileSync } from 'node:fs';
+import { expect, test, type Download, type Page } from '@playwright/test';
+import { arrangeRows } from '../src/lib/scan/picture-rows.ts';
 
 export const LAPTOP_PHOTO = 'tests/photos/laptop_6.jpg';
 /** The first scan loads the model and the engine, which takes a while. */
@@ -10,8 +11,24 @@ export type Upload = string | { name: string; mimeType: string; buffer: Buffer }
 export const needsLaptopPhoto = () =>
 	test.skip(!existsSync(LAPTOP_PHOTO), `${LAPTOP_PHOTO} is missing. Test photos are local only.`);
 
+/** Call once in a test file: a mistake in the page's code fails the test, also when nobody would see it. */
+export function failOnPageErrors() {
+	let errors: string[] = [];
+	test.beforeEach(({ page }) => {
+		errors = [];
+		page.on('pageerror', (error) => errors.push(error.message));
+	});
+	test.afterEach(() => expect(errors).toEqual([]));
+}
+
 export const heading = (page: Page) => page.getByRole('heading', { level: 1 });
 const partLinks = (page: Page) => page.locator('main li a[href^="/scan/part?"]');
+
+/** The line around a part in the photo. */
+export async function lineAround(page: Page, name: string) {
+	const address = await partLinks(page).filter({ hasText: name }).getAttribute('href');
+	return page.locator(`main div[aria-hidden] a[href="${address}"] > *`).last();
+}
 
 /** The names in the list of parts, in their order. Battery and fan score almost the same, so it can vary. */
 export const partNames = async (page: Page) =>
@@ -71,6 +88,62 @@ export async function makePhoto(page: Page, width: number, height: number, insid
 		{ width, height, inside: inside?.toString('base64') }
 	);
 	return { name: 'photo.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(drawing, 'base64') };
+}
+
+/** There are photos, and none is blank. Example photos further down that wait for scrolling don't count. */
+export async function expectPhotos(page: Page) {
+	const photos = () =>
+		page.evaluate(() => {
+			const images = [...document.querySelectorAll<HTMLImageElement>('main img')];
+			const wanted = images.filter(({ loading }) => loading !== 'lazy');
+			const blank = wanted.filter(({ complete, naturalWidth }) => !complete || !naturalWidth);
+			return { some: wanted.length > 0, blank: blank.length };
+		});
+	await expect.poll(photos).toEqual({ some: true, blank: 0 });
+}
+
+/** Counts the addresses given to photos. The browser keeps a photo in memory for as long as it has one. */
+export async function watchPhotoAddresses(page: Page) {
+	await page.addInitScript(() => {
+		const inUse = new Set<string>();
+		const { createObjectURL, revokeObjectURL } = URL;
+		URL.createObjectURL = (photo) => {
+			const url = createObjectURL(photo);
+			inUse.add(url);
+			return url;
+		};
+		URL.revokeObjectURL = (url) => {
+			inUse.delete(url);
+			revokeObjectURL(url);
+		};
+		Object.assign(window, { photoAddresses: inUse });
+	});
+	return () =>
+		page.evaluate(() => (window as unknown as { photoAddresses: Set<string> }).photoAddresses.size);
+}
+
+/** In the saved image, where each part of the open list should be: a photo has many colours, paint has one. */
+export async function coloursInSavedImage(page: Page, download: Download) {
+	const crops = page.locator('main li a span[style*="--ratio"]');
+	const ratios = await crops.evaluateAll((spans) =>
+		spans.map((span) => Number(getComputedStyle(span).getPropertyValue('--ratio')))
+	);
+	const image = readFileSync(await download.path()).toString('base64');
+	return page.evaluate(
+		async ({ image, places }) => {
+			const picture = new Image();
+			picture.src = `data:image/png;base64,${image}`;
+			await picture.decode();
+			const context = new OffscreenCanvas(picture.width, picture.height).getContext('2d');
+			if (!context) throw new Error('No 2D canvas');
+			context.drawImage(picture, 0, 0);
+			return places.map(({ left, top, width, height }) => {
+				const { data } = context.getImageData(left, top, width, height);
+				return new Set(new Uint32Array(data.buffer)).size;
+			});
+		},
+		{ image, places: arrangeRows(ratios).places }
+	);
 }
 
 /** Nothing sticks out sideways, and everything to press is big enough for a finger. */

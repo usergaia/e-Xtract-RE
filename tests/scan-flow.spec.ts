@@ -1,9 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import {
+	coloursInSavedImage,
 	expectFits,
+	expectPhotos,
+	failOnPageErrors,
 	heading,
 	LAPTOP_PHOTO,
+	lineAround,
 	makePhoto,
 	needsLaptopPhoto,
 	openPart,
@@ -14,12 +18,7 @@ import {
 	upload
 } from './scan-helpers.ts';
 
-let errors: string[] = [];
-test.beforeEach(({ page }) => {
-	errors = [];
-	page.on('pageerror', (error) => errors.push(error.message));
-});
-test.afterEach(() => expect(errors).toEqual([]));
+failOnPageErrors();
 
 test('from the device to a plan for a part', async ({ page }) => {
 	needsLaptopPhoto();
@@ -65,10 +64,14 @@ test('from the device to a plan for a part', async ({ page }) => {
 	await expect(page.getByRole('link', { name: 'Battery Recycle' })).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Fan Sell' })).toBeVisible();
 
-	const download = page.waitForEvent('download');
+	const saving = page.waitForEvent('download');
 	await page.getByRole('button', { name: 'Save image' }).click();
-	expect((await download).suggestedFilename()).toBe('e-xtract-parts.png');
+	const download = await saving;
+	expect(download.suggestedFilename()).toBe('e-xtract-parts.png');
 	await expect(page.getByRole('status')).toHaveText('Image saved');
+	const colours = await coloursInSavedImage(page, download);
+	expect(colours).toHaveLength(4);
+	expect(Math.min(...colours)).toBeGreaterThan(500);
 });
 
 test('not sure: compare with examples, now or later', async ({ page }) => {
@@ -90,7 +93,14 @@ test('not sure: compare with examples, now or later', async ({ page }) => {
 	await page.getByRole('button', { name: 'Not sure' }).click();
 	await page.getByRole('button', { name: 'Still not sure' }).click();
 
-	await expect(page.getByRole('link', { name: 'Possibly an NVMe SSD Not confirmed' })).toBeVisible();
+	const unsurePart = page.getByRole('link', { name: 'Possibly an NVMe SSD Not confirmed' });
+	await expect(unsurePart).toBeVisible();
+	await page.mouse.move(0, 0);
+	const warning = await unsurePart
+		.getByText('Not confirmed')
+		.evaluate((words) => getComputedStyle(words).color);
+	await expect(await lineAround(page, 'Possibly')).toHaveCSS('color', warning);
+	await expect(await lineAround(page, 'Fan')).not.toHaveCSS('color', warning);
 	await page.getByRole('link', { name: 'Possibly an NVMe SSD' }).click();
 	await expect(heading(page)).toHaveText('Possibly an NVMe SSD');
 	await expect(page.getByRole('button', { name: /^Sell/ })).toHaveCount(0);
@@ -189,6 +199,7 @@ test('a file that is not a photo, and cancelling', async ({ page }) => {
 		buffer: Buffer.from('no photo')
 	});
 	await expect(page.getByRole('alert')).toHaveText('That photo couldn’t be opened. Try another one.');
+	await expectPhotos(page);
 	await page.getByLabel('Upload photo').setInputFiles(await makePhoto(page, 800, 600));
 	await page.getByRole('button', { name: 'Cancel' }).click();
 	await expect(heading(page)).toHaveText('Take a photo');
@@ -217,6 +228,7 @@ test('past scans: open, delete, undo', async ({ page }) => {
 	await expect(scans).toContainText('4 parts found');
 	await page.getByRole('button', { name: 'Open' }).click();
 	await expect(heading(page)).toHaveText('4 parts found');
+	await expectPhotos(page);
 });
 
 test('reloading in the middle loses nothing', async ({ page }) => {
