@@ -1,0 +1,10 @@
+.svelte-kit
+build
+node_modules
+mockups
+static
+pnpm-lock.yaml
+test-results
+playwright-report
+CLAUDE.md
+tests/fixtures

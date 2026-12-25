@@ -1,0 +1,24 @@
+import { defineConfig, devices } from '@playwright/test';
+
+/** `PORT` lets each worktree test on its own port. */
+const port = Number(process.env.PORT ?? 4300);
+
+export default defineConfig({
+	testDir: 'tests',
+	outputDir: 'test-results',
+	fullyParallel: false,
+	workers: 1, // one browser at a time: the models use a lot of memory
+	timeout: 45_000,
+	reporter: 'list',
+	use: { baseURL: `http://127.0.0.1:${port}`, channel: 'msedge', trace: 'retain-on-failure' },
+	projects: [
+		{ name: 'desktop', use: { ...devices['Desktop Edge'], channel: 'msedge' } },
+		{ name: 'phone', use: { ...devices['Pixel 7'], channel: 'msedge' } }
+	],
+	webServer: {
+		command: `pnpm build && pnpm preview --host 127.0.0.1 --port ${port} --strictPort`,
+		url: `http://127.0.0.1:${port}`,
+		reuseExistingServer: true,
+		timeout: 90_000
+	}
+});

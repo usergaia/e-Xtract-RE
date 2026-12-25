@@ -1,0 +1,17 @@
+node_modules
+/.svelte-kit
+/build
+/test-results
+/playwright-report
+
+# Models are hosted elsewhere (see README); these copies are for local work
+/static/models/
+# Test photos belong to their photographers and stay local
+/tests/photos/
+
+.DS_Store
+Thumbs.db
+.env
+.env.*
+!.env.example
+vite.config.ts.timestamp-*

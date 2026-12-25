@@ -1,0 +1,205 @@
+/* Colours, sizes and the few styles every screen shares. Everything else lives with its component. */
+:root {
+	color-scheme: dark;
+	--page: #1f1f1f;
+	--panel: #2a2a2a;
+	--raised: #363636;
+	--dark: #161616;
+	--note: #2d2c1d;
+	--chosen: #1f3224;
+	--line: #434340;
+	--ink: #f4f4ee;
+	--soft: #b9b9ae;
+	--green: #32ae3b;
+	--green-bright: #4fd879;
+	--on-green: #0b140c;
+	--yellow: #f9f047;
+	--radius: 8px;
+	--radius-large: 14px;
+	--gutter: clamp(20px, 5vw, 72px);
+	--section: clamp(88px, 10vw, 144px);
+	--quick: 0.16s;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+html {
+	scroll-padding-top: 24px;
+	scrollbar-gutter: stable;
+}
+body {
+	margin: 0;
+	min-height: 100dvh;
+	display: flex;
+	flex-direction: column;
+	background: var(--page);
+	color: var(--ink);
+	font:
+		400 17px/1.5 'Schibsted Grotesk Variable',
+		system-ui,
+		sans-serif;
+	overflow-x: clip;
+}
+main {
+	flex: 1;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+blockquote {
+	margin: 0;
+	padding: 0;
+}
+ul,
+ol {
+	list-style: none;
+}
+h1,
+h2 {
+	font-weight: 600;
+	letter-spacing: -0.024em;
+	text-wrap: balance;
+}
+h1 {
+	font-size: clamp(30px, 3vw, 42px);
+	line-height: 1.12;
+}
+h2 {
+	font-size: clamp(24px, 2.2vw, 30px);
+	line-height: 1.16;
+}
+h1:focus {
+	outline: 0;
+}
+a {
+	color: inherit;
+	text-underline-offset: 4px;
+}
+img {
+	display: block;
+}
+button,
+input {
+	font: inherit;
+	color: inherit;
+}
+button {
+	cursor: pointer;
+	touch-action: manipulation;
+}
+[hidden] {
+	display: none !important;
+}
+:focus-visible {
+	outline: 3px solid var(--green-bright);
+	outline-offset: 3px;
+	border-radius: 4px;
+}
+
+.wrap {
+	width: 100%;
+	max-width: 1360px;
+	margin-inline: auto;
+	padding-inline: var(--gutter);
+}
+.soft {
+	color: var(--soft);
+}
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* Used by Button.svelte and FileButton.svelte only. */
+.button {
+	min-height: 52px;
+	padding: 0 22px;
+	border: 1px solid #5a5a5a;
+	border-radius: var(--radius);
+	background: none;
+	color: var(--ink);
+	font-weight: 600;
+	text-decoration: none;
+	white-space: nowrap;
+	display: inline-flex;
+	gap: 10px;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	transition:
+		background var(--quick),
+		border-color var(--quick);
+}
+.button:hover {
+	background: var(--panel);
+	border-color: #888;
+}
+.button.main {
+	background: var(--green);
+	border-color: var(--green);
+	color: var(--on-green);
+}
+.button.main:hover {
+	background: var(--green-bright);
+	border-color: var(--green-bright);
+}
+.button.quiet {
+	border-color: transparent;
+	padding-inline: 10px;
+	color: var(--soft);
+}
+.button.quiet:hover {
+	background: none;
+	color: var(--ink);
+}
+.button.large {
+	min-height: 56px;
+	padding-inline: 28px;
+	font-size: 18px;
+}
+.button.small {
+	min-height: 46px;
+	padding-inline: 16px;
+	font-weight: 500;
+}
+.button[aria-pressed='true'] {
+	border-color: var(--green-bright);
+	background: var(--chosen);
+}
+.button:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+.button:focus-within {
+	outline: 3px solid var(--green-bright);
+	outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	html {
+		scroll-behavior: smooth;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	*,
+	::view-transition-group(*),
+	::view-transition-old(*),
+	::view-transition-new(*) {
+		animation: none !important;
+		transition: none !important;
+	}
+}

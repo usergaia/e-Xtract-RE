@@ -1,0 +1,3 @@
+# Install scripts stay blocked. protobufjs (used by onnxruntime-web) works without its one.
+allowBuilds:
+  protobufjs: false
