@@ -16,16 +16,25 @@ interface Job extends ScanRequest {
 	onAbort: () => void;
 }
 
+/** What one scanner finds out about this device, for the ones that come after it. */
+export interface DeviceNotes {
+	/** From then on, scans use the processor. */
+	graphicsCardFailed: boolean;
+}
+
 /** The page's side of the scanner: starts the worker at the first scan and starts a new one if it breaks. */
 export class WorkerScanner implements Scanner {
 	#worker: Worker | null = null;
-	/** Stays null until the graphics card has failed once. From then on, scans use the processor. */
-	#backend: ScanBackend | null = null;
+	#notes: DeviceNotes;
 	/** The model the worker has loaded; it can scan without a download even if the browser kept nothing. */
 	#loadedModel: string | null = null;
 	#jobs = new Map<number, Job>();
 	#lastId = 0;
 	#disposed = false;
+
+	constructor(notes: DeviceNotes = { graphicsCardFailed: false }) {
+		this.#notes = notes;
+	}
 
 	async isDownloaded(model: ModelSpec) {
 		return this.#loadedModel === model.sha256 || (await isModelStored(model));
@@ -56,7 +65,8 @@ export class WorkerScanner implements Scanner {
 
 	#send(id: number, { photo, model }: Job) {
 		this.#worker ??= this.#startWorker();
-		this.#worker.postMessage({ type: 'scan', id, photo, model, backend: this.#backend } satisfies ToWorker);
+		const backend: ScanBackend | null = this.#notes.graphicsCardFailed ? 'wasm' : null;
+		this.#worker.postMessage({ type: 'scan', id, photo, model, backend } satisfies ToWorker);
 	}
 
 	#startWorker() {
@@ -90,7 +100,7 @@ export class WorkerScanner implements Scanner {
 	 */
 	#recover(id: number, code: ScanErrorCode, reason: string, tryProcessor: boolean) {
 		this.#stopWorker();
-		if (tryProcessor && this.#backend !== 'wasm') this.#backend = 'wasm';
+		if (tryProcessor && !this.#notes.graphicsCardFailed) this.#notes.graphicsCardFailed = true;
 		else this.#reject(id, code, reason);
 		for (const [waiting, job] of this.#jobs) this.#send(waiting, job);
 	}

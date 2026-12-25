@@ -69,6 +69,16 @@ describe('WorkerScanner', () => {
 		expect(worker(1).sent.at(-1)).toMatchObject({ backend: 'wasm' });
 	});
 
+	it('tells the next scanner that the graphics card failed', () => {
+		const notes = { graphicsCardFailed: false };
+		const first = new WorkerScanner(notes);
+		first.scan({ photo, model }).catch(() => {});
+		worker().fail('webgpu');
+		first.dispose();
+		void new WorkerScanner(notes).scan({ photo, model });
+		expect(worker(2).sent).toMatchObject([{ type: 'scan', backend: 'wasm' }]);
+	});
+
 	it('reports a failure on the processor and starts fresh for the scans that wait', async () => {
 		const scanner = new WorkerScanner();
 		const first = scanner.scan({ photo, model });

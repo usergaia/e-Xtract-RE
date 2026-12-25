@@ -33,6 +33,7 @@ put the four `.fp16.onnx` files from there in `static/models/` (not in this repo
 | `src/lib/storage`   | Past scans, kept in the browser                                   |
 | `src/lib/scan`      | Scan screens                                                      |
 | `src/lib/editor`    | Marking a part by hand                                            |
+| `src/lib/guides`    | Looking up removal guides on iFixit                               |
 | `src/lib/data`      | Devices, parts, quotes, links, credits                            |
 | `src/lib/text.ts`   | All wording                                                       |
 
