@@ -11,6 +11,7 @@
 	}
 
 	let { device, model, onsearch }: Props = $props();
+	const MAX_MODEL_LENGTH = 60;
 	const info = $derived(DEVICES[device]);
 	let typed = $derived(model);
 	let missing = $state(false);
@@ -33,7 +34,7 @@
 	<input
 		id="model"
 		autocomplete="off"
-		maxlength="60"
+		maxlength={MAX_MODEL_LENGTH}
 		placeholder={text.guides.example(info.exampleModel)}
 		aria-invalid={missing}
 		aria-describedby="model-problem"

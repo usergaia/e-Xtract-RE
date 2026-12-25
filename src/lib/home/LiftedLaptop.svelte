@@ -44,7 +44,7 @@
 		filter: drop-shadow(0 26px 26px rgb(0 0 0 / 0.5));
 	}
 	.slot {
-		fill: #121212;
+		fill: var(--dark);
 		stroke: var(--yellow);
 		stroke-width: 3;
 	}

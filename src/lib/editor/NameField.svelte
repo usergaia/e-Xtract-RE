@@ -79,7 +79,7 @@
 	input {
 		min-height: 52px;
 		padding: 0 16px;
-		border: 1px solid #858585;
+		border: 1px solid var(--soft);
 		border-radius: var(--radius);
 		background: var(--dark);
 	}

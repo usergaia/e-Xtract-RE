@@ -45,7 +45,7 @@
 		height: auto;
 		aspect-ratio: 4 / 3;
 		object-fit: cover;
-		background: #eceeea;
+		background: var(--ink);
 	}
 	span {
 		display: block;

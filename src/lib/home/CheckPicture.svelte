@@ -34,13 +34,15 @@
 		inset: 0;
 		width: 100%;
 		height: 100%;
-		fill: rgb(79 216 121 / 0.14);
+		fill: var(--green-bright);
+		fill-opacity: 0.14;
 		stroke: var(--green-bright);
 		stroke-width: 7;
 		stroke-linejoin: round;
 	}
 	.ask {
-		fill: rgb(249 240 71 / 0.22);
+		fill: var(--yellow);
+		fill-opacity: 0.22;
 		stroke: var(--yellow);
 	}
 	b {
@@ -52,7 +54,7 @@
 		height: 30px;
 		border-radius: 50%;
 		background: var(--yellow);
-		color: #1a1a0a;
+		color: var(--dark);
 		display: grid;
 		place-items: center;
 		font-weight: 600;

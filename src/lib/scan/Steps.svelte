@@ -54,7 +54,8 @@
 	ol {
 		flex: 1;
 		display: grid;
-		grid-template-columns: repeat(5, 1fr);
+		grid-auto-flow: column;
+		grid-auto-columns: 1fr;
 		gap: 6px;
 	}
 	li {
