@@ -124,6 +124,7 @@ test('remove a part, undo, add one and edit one', async ({ page }) => {
 	await expect(page.getByRole('status')).toContainText('Fan removed');
 	await page.getByRole('button', { name: 'Undo' }).click();
 	await expect(heading(page)).toHaveText('4 parts found');
+	await expect(heading(page)).toBeFocused();
 	expect(await partNames(page)).toEqual(before);
 
 	await page.getByRole('link', { name: 'Add a missing part' }).click();
@@ -224,8 +225,10 @@ test('past scans: open, delete, undo', async ({ page }) => {
 	await expectFits(page);
 	await page.getByRole('button', { name: 'Delete' }).click();
 	await expect(page.getByText('Your scans will show up here.')).toBeVisible();
+	await expect(heading(page)).toBeFocused();
 	await page.getByRole('button', { name: 'Undo' }).click();
 	await expect(scans).toContainText('4 parts found');
+	await expect(heading(page)).toBeFocused();
 	await page.getByRole('button', { name: 'Open' }).click();
 	await expect(heading(page)).toHaveText('4 parts found');
 	await expectPhotos(page);
