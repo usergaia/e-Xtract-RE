@@ -1,0 +1,138 @@
+import { describe, expect, it, vi } from 'vitest';
+import type { Detection } from '#lib/contracts/scanner.ts';
+import { StorageFullError, type ScanStore } from '#lib/contracts/storage.ts';
+import { text } from '#lib/text.ts';
+import { choosePlan, confirm } from './part-changes.ts';
+import { ScanSession } from './session.svelte.ts';
+import { makePart, makePhoto, memoryStore, memoryVisit } from './testing.ts';
+
+const DETECTIONS: Detection[] = [
+	{ label: 'fan', score: 0.9, box: [0, 0, 0.5, 0.5] },
+	{ label: 'battery', score: 0.5, box: [0.5, 0.5, 1, 1] }
+];
+
+async function start(store: ScanStore = memoryStore(), detections = DETECTIONS) {
+	const visit = memoryVisit();
+	const tell = vi.fn<(message: string) => void>();
+	const session = new ScanSession(() => store, visit, tell);
+	session.chooseDevice('laptop');
+	await session.begin(makePhoto(), detections);
+	const reload = async () => {
+		const next = new ScanSession(() => store, visit, tell);
+		await next.restore();
+		return next;
+	};
+	return { session, store, tell, reload };
+}
+const idOf = (session: ScanSession, index: number) => session.parts[index]?.id ?? '';
+
+describe('reloading', () => {
+	it('brings back the scan with every change', async () => {
+		const { session, reload } = await start();
+		session.changePart(idOf(session, 1), confirm);
+		session.changePart(idOf(session, 0), (part) => choosePlan(part, 'keep'));
+		const after = await reload();
+		expect(after.parts).toEqual(session.parts);
+		expect(after.parts[0]?.plan).toBe('keep');
+		expect([after.device, after.toCheck]).toEqual(['laptop', 1]);
+	});
+
+	it('brings back the device before there is a photo', async () => {
+		const visit = memoryVisit();
+		new ScanSession(memoryStore, visit, () => {}).chooseDevice('telecom');
+		const after = new ScanSession(memoryStore, visit, () => {});
+		await after.restore();
+		expect([after.device, after.scan]).toEqual(['telecom', null]);
+	});
+
+	it('goes on without a scan when it is gone or the store fails', async () => {
+		const { session, store, reload } = await start();
+		await store.remove(session.scan?.id ?? '');
+		expect((await reload()).scan).toBeNull();
+		store.get = () => Promise.reject(new Error('blocked'));
+		expect((await reload()).scan).toBeNull();
+	});
+
+	it('remembers the model for each device', async () => {
+		const { session, reload } = await start();
+		session.rememberModel('laptop', 'Acer Aspire 5');
+		session.chooseDevice('computer');
+		const after = await reload();
+		expect([after.modelOf('laptop'), after.modelOf('computer')]).toEqual(['Acer Aspire 5', '']);
+	});
+});
+
+describe('parts', () => {
+	it('puts a removed part back where it was', async () => {
+		const { session } = await start();
+		const before = session.parts;
+		const undo = session.removePart(idOf(session, 0));
+		expect(session.parts).toHaveLength(1);
+		undo();
+		expect(session.parts).toEqual(before);
+	});
+
+	it('does not put it into another scan', async () => {
+		const { session } = await start();
+		const undo = session.removePart(idOf(session, 0));
+		await session.begin(makePhoto(), []);
+		undo();
+		expect(session.parts).toEqual([]);
+	});
+
+	it('drops a plan that no longer fits an edited part', async () => {
+		const { session } = await start();
+		const id = idOf(session, 0);
+		session.putPart(makePart({ id, label: 'battery', plan: 'sell' }));
+		expect(session.part(id)).toMatchObject({ label: 'battery', plan: null });
+	});
+});
+
+describe('past scans', () => {
+	it('lists scans with parts and forgets empty ones when the next scan starts', async () => {
+		const { session, store } = await start(memoryStore(), []);
+		expect(await session.past()).toEqual([]);
+		expect(await store.list()).toHaveLength(1);
+		await session.begin(makePhoto(), DETECTIONS);
+		expect(await store.list()).toHaveLength(1);
+		expect(await session.past()).toHaveLength(1);
+	});
+
+	it('deletes empty scans that a closed tab left behind', async () => {
+		const { store } = await start(memoryStore(), []);
+		const { session } = await start(store);
+		expect(await store.list()).toHaveLength(2);
+		expect(await session.past()).toHaveLength(1);
+		expect(await store.list()).toHaveLength(1);
+	});
+
+	it('deletes a scan and brings it back, photo included', async () => {
+		const { session } = await start();
+		const [scan] = await session.past();
+		if (!scan) throw new Error('No scan');
+		const undo = await session.forget(scan);
+		expect(session.scan).toBeNull();
+		expect(await session.past()).toEqual([]);
+		await undo();
+		const [back] = await session.past();
+		expect(back?.id).toBe(scan.id);
+		expect(await back?.photo.blob.text()).toBe('photo');
+	});
+});
+
+describe('when saving fails', () => {
+	const failing = (error: Error): ScanStore => ({ ...memoryStore(), save: () => Promise.reject(error) });
+
+	it('keeps going and says so once', async () => {
+		const { session, tell } = await start(failing(new StorageFullError()));
+		session.changePart(idOf(session, 1), confirm);
+		await Promise.resolve();
+		expect(session.parts).toHaveLength(2);
+		expect(tell.mock.calls).toEqual([[text.scans.full]]);
+	});
+
+	it('tells full storage from blocked storage', async () => {
+		const { tell } = await start(failing(new Error('blocked')));
+		expect(tell).toHaveBeenCalledWith(text.scans.unavailable);
+	});
+});

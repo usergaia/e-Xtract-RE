@@ -1,7 +1,19 @@
 <script lang="ts">
+	import FoundParts from '#lib/scan/FoundParts.svelte';
+	import NoParts from '#lib/scan/NoParts.svelte';
+	import ScanScreen from '#lib/scan/ScanScreen.svelte';
+	import { session } from '#lib/scan/session.svelte.ts';
 	import { text } from '#lib/text.ts';
+
+	let { data } = $props();
+	const scan = $derived(session.scan ?? data.scan);
+	const count = $derived(scan.parts.length);
 </script>
 
-<svelte:head><title>{text.app.title(text.parts.found(0))}</title></svelte:head>
-
-<div class="wrap"><h1>{text.parts.found(0)}</h1></div>
+<ScanScreen
+	title={count ? text.parts.found(count) : text.parts.none}
+	step="parts"
+	back={count ? '/scan' : '/scan/photo'}
+>
+	{#if count}<FoundParts {scan} />{:else}<NoParts photo={scan.photo} />{/if}
+</ScanScreen>
