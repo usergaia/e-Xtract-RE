@@ -9,7 +9,7 @@ import {
 } from '#lib/contracts/scanner.ts';
 
 /** One try at scanning a photo: choosing it, waiting, failing, trying again or stopping. */
-export class ScanRun {
+export class ScanAttempt {
 	running = $state(false);
 	photo = $state.raw<Photo | null>(null);
 	progress = $state.raw<ScanProgress | null>(null);
