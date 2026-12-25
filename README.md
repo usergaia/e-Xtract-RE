@@ -12,8 +12,9 @@ pnpm install
 pnpm dev
 ```
 
-The scanner needs the four model files in `static/models/` (not in this repository):
-`smartphone`, `laptop`, `computer` and `router`, each `.fp16.onnx`.
+The finished site downloads its models from
+[Hugging Face](https://huggingface.co/usergaia/extract-models). Development and tests use local copies:
+put the four `.fp16.onnx` files from there in `static/models/` (not in this repository).
 
 | Command         | What it does                                            |
 | --------------- | ------------------------------------------------------- |
