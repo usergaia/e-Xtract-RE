@@ -1,7 +1,6 @@
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { Page } from '@playwright/test';
-import { createServer, type ViteDevServer } from 'vite';
 import type { DeviceId } from '../src/lib/contracts/part.ts';
 import type { Detection } from '../src/lib/contracts/scanner.ts';
 import reference from './fixtures/python-reference.json' with { type: 'json' };
@@ -27,13 +26,6 @@ export const MISSING_PHOTOS =
 
 /** Headless Edge only uses the graphics card when told to. */
 export const GRAPHICS_CARD = { args: ['--enable-gpu', '--enable-unsafe-webgpu'] };
-
-/** The development server, so that tests can import single modules of the scanner. */
-export async function startDevServer(): Promise<{ server: ViteDevServer; url: string }> {
-	const server = await createServer({ server: { host: '127.0.0.1', port: 0 }, logLevel: 'error' });
-	await server.listen();
-	return { server, url: server.resolvedUrls?.local[0] ?? '' };
-}
 
 /** Makes the photos available to the page as /test-photos/<name>. */
 export const servePhotos = (page: Page) =>
