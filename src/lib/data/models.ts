@@ -8,9 +8,6 @@ const PUBLISHED_MODELS =
 /** Development and tests read the copies in models/, so they don't download 100 MB each time. */
 const MODEL_BASE_URL = import.meta.env.MODE === 'production' ? PUBLISHED_MODELS : '/models';
 
-/** The engine itself, as sent to the browser (compressed). Comes on top of the first model download. */
-export const ENGINE_DOWNLOAD_BYTES = 4_500_000;
-
 const spec = (
 	id: string,
 	file: string,

@@ -54,7 +54,6 @@
 			<ScanProgress progress={attempt.progress} oncancel={cancel} />
 		{:else}
 			<ChoosePhoto
-				{model}
 				error={attempt.error}
 				onpick={(file) => follow(attempt.start(file, model))}
 				onretry={() => follow(attempt.retry(model))}

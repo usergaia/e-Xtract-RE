@@ -60,14 +60,12 @@ export const text = {
 	photo: {
 		title: 'Take a photo',
 		help: 'Get the whole opened device in the frame. Shoot from above, with your hands out of the way.',
-		firstDownload: (megabytes: number) => `Your first scan downloads ${megabytes} MB.`,
 		take: 'Take photo',
 		upload: 'Upload photo',
 		preview: 'Your photo'
 	},
 	scanning: {
 		downloading: 'Getting ready',
-		downloaded: (done: number, total: number) => `${done} of ${total} MB`,
 		preparing: 'Starting the scanner',
 		scanning: 'Looking for parts',
 		staysHere: 'This stays on your device.',
