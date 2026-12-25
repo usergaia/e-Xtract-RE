@@ -1,13 +1,13 @@
 <script lang="ts">
-	import type { ScanErrorCode } from '#lib/contracts/scanner.ts';
 	import { text } from '#lib/text.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import ButtonRow from '#lib/ui/ButtonRow.svelte';
 	import PhotoButtons from './PhotoButtons.svelte';
+	import type { ScanProblem } from './scan-attempt.svelte.ts';
 
 	interface Props {
 		/** What went wrong with the last photo, if anything. */
-		error: ScanErrorCode | null;
+		error: ScanProblem | null;
 		onpick: (file: File) => void;
 		onretry: () => void;
 	}
@@ -24,8 +24,12 @@
 	<p>{text.photo.help}</p>
 {/if}
 <ButtonRow>
-	{#if canRetry}
-		<Button variant="main" size="large" onclick={onretry}>{text.scanning.retry}</Button>
+	{#if error === 'new-version'}
+		<Button variant="main" size="large" onclick={() => location.reload()}>{text.scanning.reload}</Button>
+	{:else}
+		{#if canRetry}
+			<Button variant="main" size="large" onclick={onretry}>{text.scanning.retry}</Button>
+		{/if}
+		<PhotoButtons {onpick} quiet={canRetry} />
 	{/if}
-	<PhotoButtons {onpick} quiet={canRetry} />
 </ButtonRow>

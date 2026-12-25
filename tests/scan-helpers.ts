@@ -14,9 +14,9 @@ export const needsLaptopPhoto = () =>
 /** Call once in a test file: a mistake in the page's code fails the test, also when nobody would see it. */
 export function failOnPageErrors() {
 	let errors: string[] = [];
-	test.beforeEach(({ page }) => {
+	test.beforeEach(({ context }) => {
 		errors = [];
-		page.on('pageerror', (error) => errors.push(error.message));
+		context.on('weberror', (problem) => errors.push(problem.error().message));
 	});
 	test.afterEach(() => expect(errors).toEqual([]));
 }
@@ -101,6 +101,10 @@ export async function expectPhotos(page: Page) {
 		});
 	await expect.poll(photos).toEqual({ some: true, blank: 0 });
 }
+
+/** Test browsers never hide a tab, so this tells the page what it hears when someone comes back to it. */
+export const comeBackTo = (page: Page) =>
+	page.evaluate(() => void document.dispatchEvent(new Event('visibilitychange')));
 
 /** Counts the addresses given to photos. The browser keeps a photo in memory for as long as it has one. */
 export async function watchPhotoAddresses(page: Page) {

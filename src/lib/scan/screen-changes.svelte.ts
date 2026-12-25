@@ -26,6 +26,9 @@ export function focusHeading() {
 	heading.focus({ preventScroll: true });
 }
 
+/** The same, once a change that was just made is on the screen. */
+export const focusHeadingSoon = () => tick().then(focusHeading);
+
 /** Call once in a layout: fades between screens and moves the focus to the new heading. */
 export function followScreenChanges() {
 	onNavigate(async ({ to, complete }) => {

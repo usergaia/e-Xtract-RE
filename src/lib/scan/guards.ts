@@ -1,10 +1,12 @@
 import { redirect } from '@sveltejs/kit';
+import { text } from '#lib/text.ts';
+import { notices } from '#lib/ui/notices.svelte.ts';
 import { leftToCheck } from './part-changes.ts';
 import { session } from './session.svelte.ts';
 
 /**
  * `load` functions of the scan screens. They bring the scan back after a reload, and send people who
- * open an address too early to the screen that comes before it.
+ * open an address too early, or whose scan was deleted in another tab, to the screen that comes before it.
  */
 const SEE_OTHER = 303;
 
@@ -14,7 +16,9 @@ export async function needDevice() {
 }
 
 export async function needScan() {
+	const hadScan = session.scan !== null;
 	await session.restore();
+	if (hadScan && !session.scan) notices.show(text.scans.removed, { stays: true });
 	return { scan: session.scan ?? redirect(SEE_OTHER, '/scan') };
 }
 

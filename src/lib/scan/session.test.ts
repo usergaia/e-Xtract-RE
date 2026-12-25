@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { Part } from '#lib/contracts/part.ts';
+import type { Part, Plan } from '#lib/contracts/part.ts';
 import type { Detection } from '#lib/contracts/scanner.ts';
 import { StorageFullError, type ScanStore } from '#lib/contracts/storage.ts';
 import { text } from '#lib/text.ts';
@@ -93,6 +93,74 @@ describe('parts', () => {
 		expect(planAfterEditing({ label: 'cmos' })).toBeNull();
 		expect(planAfterEditing({ label: null, status: 'unsure' })).toBeNull();
 		expect(planAfterEditing({ label: 'battery', plan: 'recycle' })).toBe('recycle');
+	});
+});
+
+describe('the same scan in two tabs', () => {
+	async function twoTabs(detections = DETECTIONS) {
+		const { session: first, store } = await start(memoryStore(), detections);
+		const second = new ScanSession(
+			() => store,
+			memoryVisit(),
+			() => {}
+		);
+		if (first.scan) await second.open(first.scan);
+		const plans = async () => (await store.list())[0]?.parts.map(({ plan }) => plan);
+		return { first, second, store, plans };
+	}
+	const plan = (session: ScanSession, index: number, plan: Plan) =>
+		session.changePart(idOf(session, index), (part) => choosePlan(part, plan));
+
+	it('keeps what was chosen in the other tab', async () => {
+		const { first, second, plans } = await twoTabs();
+		plan(second, 1, 'recycle');
+		first.mayBeOutdated = true;
+		await first.restore();
+		expect(first.parts[1]?.plan).toBe('recycle');
+		plan(first, 0, 'keep');
+		expect(await plans()).toEqual(['keep', 'recycle']);
+	});
+
+	it('keeps both when something is chosen before the other tab’s choice has been read', async () => {
+		const { first, second, plans } = await twoTabs();
+		plan(second, 1, 'recycle');
+		first.mayBeOutdated = true;
+		plan(first, 0, 'keep');
+		expect(first.parts[0]?.plan).toBe('keep');
+		await first.restore();
+		expect(first.parts.map(({ plan }) => plan)).toEqual(['keep', 'recycle']);
+		expect(await plans()).toEqual(['keep', 'recycle']);
+	});
+
+	it('leaves a scan deleted that was deleted in the other tab', async () => {
+		const { first, second, store } = await twoTabs();
+		if (second.scan) await second.forget(second.scan);
+		first.mayBeOutdated = true;
+		plan(first, 0, 'keep');
+		await first.restore();
+		expect(first.scan).toBeNull();
+		expect(await store.list()).toEqual([]);
+	});
+
+	it('saves an open scan without parts again when the other tab tidied it away', async () => {
+		const { first, second, store } = await twoTabs([]);
+		second.chooseDevice('laptop');
+		await second.begin(makePhoto(), DETECTIONS);
+		expect(await store.get(first.scan?.id ?? '')).toBeNull();
+		first.mayBeOutdated = true;
+		await first.restore();
+		expect(await store.get(first.scan?.id ?? '')).not.toBeNull();
+	});
+
+	it('goes on with its own version when that was never saved, or can’t be read', async () => {
+		for (const broken of ['save', 'get'] as const) {
+			const store = { ...memoryStore(), [broken]: () => Promise.reject(new Error('blocked')) };
+			const { session } = await start(store);
+			session.mayBeOutdated = true;
+			plan(session, 0, 'keep');
+			await session.restore();
+			expect(session.parts.map(({ plan }) => plan)).toEqual(['keep', null]);
+		}
 	});
 });
 
