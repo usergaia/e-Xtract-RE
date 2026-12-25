@@ -47,13 +47,6 @@ describe('finishPart', () => {
 		expect(part).toMatchObject({ label: null, customName: null, status: 'unsure', score: null });
 	});
 
-	it('drops the plan to sell for unsure parts and batteries, and no other plan', () => {
-		expect(finish({ unsure: true, name: '' }).plan).toBeNull();
-		expect(finish({ name: 'Battery' }).plan).toBeNull();
-		expect(finish({ device: 'computer', name: 'CMOS battery' }).plan).toBeNull();
-		expect(finish({ name: 'Battery', before: { ...found, plan: 'recycle' } }).plan).toBe('recycle');
-	});
-
 	it('remembers that the place was drawn by hand', () => {
 		expect(finish({ redrawn: true }).drawnByHand).toBe(true);
 		expect(finish({ before: { ...found, drawnByHand: true } }).drawnByHand).toBe(true);

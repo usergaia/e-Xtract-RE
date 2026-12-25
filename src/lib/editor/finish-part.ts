@@ -1,5 +1,4 @@
 import type { DeviceId, Part, Photo } from '#lib/contracts/part.ts';
-import { PARTS } from '#lib/data/parts.ts';
 import type { Mark } from './mark.ts';
 import { findLabel } from './names.ts';
 
@@ -20,8 +19,6 @@ export interface EditedPart {
 export function finishPart(edited: EditedPart): Part {
 	const { device, before, mark, redrawn, closeUp, name, unsure } = edited;
 	const label = unsure ? null : findLabel(device, name);
-	const sellable = !unsure && !(label && PARTS[label].disposal);
-	const plan = before?.plan ?? null;
 	return {
 		id: before?.id ?? crypto.randomUUID(),
 		label,
@@ -33,6 +30,7 @@ export function finishPart(edited: EditedPart): Part {
 		outline: mark.outline,
 		drawnByHand: redrawn || (before?.drawnByHand ?? true),
 		closeUp,
-		plan: plan === 'sell' && !sellable ? null : plan
+		// Whether it still fits the part is decided where parts are saved: scan/part-changes.ts.
+		plan: before?.plan ?? null
 	};
 }

@@ -17,7 +17,11 @@ export const makePart = (fields: Partial<Part> = {}): Part => ({
 	...fields
 });
 
-export const makePhoto = (): Photo => ({ blob: new Blob(['photo']), width: 1600, height: 1200 });
+export const makePhoto = (): Photo => ({
+	blob: new Blob(['photo'], { type: 'image/jpeg' }),
+	width: 1600,
+	height: 1200
+});
 
 /** A scan store that keeps copies, as the browser's database does. */
 export function memoryStore(): ScanStore {

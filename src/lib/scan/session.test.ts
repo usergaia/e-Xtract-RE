@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import type { Part } from '#lib/contracts/part.ts';
 import type { Detection } from '#lib/contracts/scanner.ts';
 import { StorageFullError, type ScanStore } from '#lib/contracts/storage.ts';
 import { text } from '#lib/text.ts';
@@ -80,11 +81,18 @@ describe('parts', () => {
 		expect(session.parts).toEqual([]);
 	});
 
-	it('drops a plan that no longer fits an edited part', async () => {
+	it('drops the plan to sell for batteries and unsure parts, and no other plan', async () => {
 		const { session } = await start();
 		const id = idOf(session, 0);
-		session.putPart(makePart({ id, label: 'battery', plan: 'sell' }));
-		expect(session.part(id)).toMatchObject({ label: 'battery', plan: null });
+		const planAfterEditing = (change: Partial<Part>) => {
+			session.putPart(makePart({ id, plan: 'sell', ...change }));
+			return session.part(id)?.plan;
+		};
+		expect(planAfterEditing({ label: 'fan' })).toBe('sell');
+		expect(planAfterEditing({ label: 'battery' })).toBeNull();
+		expect(planAfterEditing({ label: 'cmos' })).toBeNull();
+		expect(planAfterEditing({ label: null, status: 'unsure' })).toBeNull();
+		expect(planAfterEditing({ label: 'battery', plan: 'recycle' })).toBe('recycle');
 	});
 });
 
@@ -117,6 +125,24 @@ describe('past scans', () => {
 		const [back] = await session.past();
 		expect(back?.id).toBe(scan.id);
 		expect(await back?.photo.blob.text()).toBe('photo');
+	});
+
+	it('brings back copies of the photos: the browser may drop its own when a scan is deleted', async () => {
+		const { session } = await start();
+		const closeUp = makePhoto();
+		session.putPart(makePart({ closeUp }));
+		const [scan] = await session.past();
+		if (!scan) throw new Error('No scan');
+		const undo = await session.forget(scan);
+		for (const { blob } of [scan.photo, closeUp]) {
+			vi.spyOn(blob, 'text').mockRejectedValue(new Error('gone'));
+			vi.spyOn(blob, 'arrayBuffer').mockRejectedValue(new Error('gone'));
+		}
+		await undo();
+		const [back] = await session.past();
+		const photos = [back?.photo.blob, back?.parts.find(({ closeUp }) => closeUp)?.closeUp?.blob];
+		expect(await Promise.all(photos.map((blob) => blob?.text()))).toEqual(['photo', 'photo']);
+		expect(photos.map((blob) => blob?.type)).toEqual(['image/jpeg', 'image/jpeg']);
 	});
 });
 

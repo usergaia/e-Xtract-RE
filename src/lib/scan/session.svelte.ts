@@ -95,7 +95,7 @@ export class ScanSession {
 
 	/** Adds a part drawn by hand, or replaces the one it was made from. */
 	putPart(part: Part) {
-		this.#setParts(withPart(this.parts, withFittingPlan($state.snapshot(part) as Part)));
+		this.#setParts(withPart(this.parts, withFittingPlan(part)));
 	}
 
 	/** Returns a function that puts the part back. */
@@ -165,8 +165,9 @@ export class ScanSession {
 
 	/** The scan goes on when it can't be saved. The person hears about it once. */
 	async #save() {
+		if (!this.scan) return;
 		try {
-			await this.store.save($state.snapshot(this.scan) as Scan);
+			await this.store.save(this.scan);
 			this.#saveFailed = false;
 		} catch (error) {
 			if (!this.#saveFailed)

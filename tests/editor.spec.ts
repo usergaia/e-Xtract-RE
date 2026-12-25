@@ -118,14 +118,14 @@ test('zooms in for small parts and moves the photo', async ({ page }) => {
 	expectBox(await save(page), [0.7, 0.5, 0.74, 0.54]);
 });
 
-test('edits a part that was found, and drops the plan to sell a battery', async ({ page }) => {
+test('edits a part that was found', async ({ page }) => {
 	await open(page, 'wide', FOUND);
 	await expect(page.getByRole('heading', { name: 'Edit part' })).toBeVisible();
 	await expect(page.getByLabel('Name')).toHaveValue('NVMe SSD');
 	await expect(button(page, 'NVMe SSD')).toHaveAttribute('aria-pressed', 'true');
 	expect(await save(page)).toEqual({ ...FOUND, status: 'confirmed' });
 	await button(page, 'Battery').click();
-	expect(await save(page)).toMatchObject({ id: 'found', label: 'battery', plan: null, score: null });
+	expect(await save(page)).toMatchObject({ id: 'found', label: 'battery', score: null });
 });
 
 test('does everything with the keyboard', async ({ page }) => {
