@@ -65,7 +65,8 @@ describe('createDetector', () => {
 
 	it('releases the session', async () => {
 		await (await createDetector('wasm', new Uint8Array())).release();
-		expect(create).toHaveBeenCalledWith(expect.anything(), { executionProviders: ['wasm'] });
+		const options = expect.objectContaining({ executionProviders: ['wasm'] });
+		expect(create).toHaveBeenCalledWith(expect.anything(), options);
 		expect(session.release).toHaveBeenCalledOnce();
 	});
 });

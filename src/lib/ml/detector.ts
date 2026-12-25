@@ -4,6 +4,8 @@ import { threadCount } from './backend.ts';
 import { loadEngine } from './engine.ts';
 import { INPUT_CHANNELS, INPUT_SIZE } from './letterbox.ts';
 
+/** ONNX Runtime's number for "errors only". Its warnings about normal things would fill the console in red. */
+const ERRORS_ONLY = 3;
 const INPUT_SHAPE = [1, INPUT_CHANNELS, INPUT_SIZE, INPUT_SIZE];
 
 /** One model, loaded and ready. Holds a lot of memory until it is released. */
@@ -17,7 +19,10 @@ export async function createDetector(backend: ScanBackend, model: Uint8Array): P
 	const ort = await loadEngine(backend);
 	ort.env.logLevel = 'error';
 	if (backend === 'wasm') ort.env.wasm.numThreads = threadCount();
-	const session = await ort.InferenceSession.create(model, { executionProviders: [backend] });
+	const session = await ort.InferenceSession.create(model, {
+		executionProviders: [backend],
+		logSeverityLevel: ERRORS_ONLY // env.logLevel doesn't reach sessions
+	});
 	const [inputName = ''] = session.inputNames;
 	const [outputName = ''] = session.outputNames;
 

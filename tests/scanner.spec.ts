@@ -68,6 +68,13 @@ test('downloads a model once and keeps it loaded', async ({ page }) => {
 	expect(downloads).toHaveLength(1);
 });
 
+test('writes no errors to the console', async ({ page }) => {
+	const errors: string[] = [];
+	page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
+	expect(await scan(page)).toMatchObject({ backend: 'webgpu', code: '' });
+	expect(errors).toEqual([]);
+});
+
 test('replaces a stored model that got damaged', async ({ page }) => {
 	const { detections } = await scan(page);
 	expect(detections).toHaveLength(4);
