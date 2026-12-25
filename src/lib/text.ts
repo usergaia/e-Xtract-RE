@@ -68,7 +68,7 @@ export const text = {
 		downloading: 'Getting ready',
 		preparing: 'Starting the scanner',
 		scanning: 'Looking for parts',
-		staysHere: 'This stays on your device.',
+		staysHere: 'Your photo stays on your device.',
 		cancel: 'Cancel',
 		retry: 'Try again'
 	},
