@@ -1,15 +1,10 @@
 import { ScanError, type ModelSpec } from '#lib/contracts/scanner.ts';
+import { hasChecksum } from './checksum.ts';
 
 /** Progress is reported in steps of this share of the file, not for each of its thousands of chunks. */
 const PROGRESS_STEP = 0.01;
-const HEX = 16;
 
 export type DownloadProgress = (loadedBytes: number) => void;
-
-async function sha256(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
-	const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-	return Array.from(digest, (byte) => byte.toString(HEX).padStart(2, '0')).join('');
-}
 
 /** Passes on the first and last report, and one per step in between. */
 function inSteps(size: number, onProgress: DownloadProgress): DownloadProgress {
@@ -62,7 +57,7 @@ export async function downloadModel(
 		const response = await fetch(model.url, { cache: 'no-store', signal });
 		if (!response.ok || !response.body) throw new Error(`The server answered ${response.status}`);
 		const bytes = await readBody(response.body, model.bytes, inSteps(model.bytes, onProgress));
-		if ((await sha256(bytes)) !== model.sha256) throw new Error('The model file has another checksum');
+		if (!(await hasChecksum(bytes, model.sha256))) throw new Error('The model file has another checksum');
 		signal.throwIfAborted();
 		return bytes;
 	} catch (cause) {

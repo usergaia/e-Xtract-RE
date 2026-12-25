@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import type { ModelSpec, Scanner, ScanProgress } from '../src/lib/contracts/scanner.ts';
+import type { Detection, ModelSpec, Scanner, ScanProgress } from '../src/lib/contracts/scanner.ts';
 import { startDevServer, type DevServer } from './dev-server.ts';
 import { GRAPHICS_CARD, MISSING_PHOTOS, photosMissing, servePhotos } from './scanner-setup.ts';
 
@@ -46,7 +46,7 @@ const scan = (page: Page, change: Partial<ModelSpec> = {}) =>
 			.scan({ photo: window.photo, model, onProgress })
 			.catch(({ code }: { code: string }) => ({ code }));
 		const stages = progress.map(({ stage }) => stage).filter((stage, i, all) => stage !== all[i - 1]);
-		return { stages, progress, labels: [] as string[], backend: '', code: '', ...result };
+		return { stages, progress, detections: [] as Detection[], backend: '', code: '', ...result };
 	}, change);
 const isDownloaded = (page: Page) => page.evaluate(() => window.scanner.isDownloaded(window.model));
 
@@ -66,6 +66,24 @@ test('downloads a model once and keeps it loaded', async ({ page }) => {
 	expect(await isDownloaded(page)).toBe(true);
 	expect((await scan(page)).stages).toEqual(['preparing', 'scanning']);
 	expect(downloads).toHaveLength(1);
+});
+
+test('replaces a stored model that got damaged', async ({ page }) => {
+	const { detections } = await scan(page);
+	expect(detections).toHaveLength(4);
+	await page.evaluate(async () => {
+		const cache = await caches.open('e-xtract-models');
+		const [request] = await cache.keys();
+		const stored = request && (await cache.match(request));
+		if (!stored) throw new Error('No stored model');
+		const bytes = new Uint8Array(await stored.arrayBuffer());
+		bytes.fill(0, bytes.length / 2, bytes.length / 2 + 1000); // numbers inside the model: no engine notices
+		await cache.put(request, new Response(bytes));
+	});
+	await openScanner(page);
+	expect(await scan(page)).toMatchObject({ detections, stages: ['downloading', 'preparing', 'scanning'] });
+	await openScanner(page);
+	expect((await scan(page)).stages).toEqual(['preparing', 'scanning']);
 });
 
 test('finishes on the processor when the graphics card fails', async ({ page }) => {

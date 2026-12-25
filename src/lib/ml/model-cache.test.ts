@@ -3,6 +3,7 @@ import type { ModelSpec } from '#lib/contracts/scanner.ts';
 import { isModelStored, readStoredModel, storeModel } from './model-cache.ts';
 
 const bytes = new Uint8Array([1, 2, 3]);
+const sha256 = Buffer.from(await crypto.subtle.digest('SHA-256', bytes)).toString('hex');
 const spec = (id: string, sha256: string): ModelSpec => ({
 	id,
 	sha256,
@@ -10,7 +11,7 @@ const spec = (id: string, sha256: string): ModelSpec => ({
 	bytes: bytes.length,
 	labels: []
 });
-const model = spec('laptop', 'new');
+const model = spec('laptop', sha256);
 
 /** The few parts of Cache Storage the scanner uses. */
 class FakeCache {
@@ -47,9 +48,14 @@ describe('model cache', () => {
 		expect(await Promise.all([old, other, model].map(isModelStored))).toEqual([false, true, true]);
 	});
 
-	it('ignores a stored file of the wrong size', async () => {
-		await storeModel(model, bytes.slice(1));
+	it.each([
+		['too short', bytes.slice(1)],
+		['damaged but of the right size', bytes.map((value) => value ^ 1)]
+	])('ignores a stored file that is %s, and replaces it', async (_, damaged) => {
+		await storeModel(model, damaged);
 		expect(await readStoredModel(model)).toBeNull();
+		await storeModel(model, bytes);
+		expect(await readStoredModel(model)).toEqual(bytes);
 	});
 
 	it.each([

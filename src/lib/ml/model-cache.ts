@@ -1,4 +1,5 @@
 import type { ModelSpec } from '#lib/contracts/scanner.ts';
+import { hasChecksum } from './checksum.ts';
 
 /**
  * Keeps downloaded models in Cache Storage. Every function here copes with a browser that has none, or
@@ -12,17 +13,18 @@ const keyOf = (model: ModelSpec) => folderOf(model) + model.sha256;
 
 const openCache = async () => ('caches' in globalThis ? caches.open(CACHE_NAME) : null);
 
-/** The stored model, or null. */
+/** The stored model, or null, also when it is damaged: a new download then replaces it. */
 export async function readStoredModel(model: ModelSpec): Promise<Uint8Array<ArrayBuffer> | null> {
 	try {
 		const stored = await (await openCache())?.match(keyOf(model));
 		const bytes = stored ? new Uint8Array(await stored.arrayBuffer()) : null;
-		return bytes?.length === model.bytes ? bytes : null;
+		return bytes && (await hasChecksum(bytes, model.sha256)) ? bytes : null;
 	} catch {
 		return null;
 	}
 }
 
+/** Only looks whether it is there. Checking what is in it would mean reading all of it. */
 export async function isModelStored(model: ModelSpec): Promise<boolean> {
 	try {
 		return Boolean(await (await openCache())?.match(keyOf(model)));
