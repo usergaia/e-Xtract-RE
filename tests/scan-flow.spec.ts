@@ -6,7 +6,6 @@ import {
 	LAPTOP_PHOTO,
 	makePhoto,
 	needsLaptopPhoto,
-	needsRealStore,
 	openPart,
 	partNames,
 	parts,
@@ -26,6 +25,8 @@ test('from the device to a plan for a part', async ({ page }) => {
 	needsLaptopPhoto();
 	await scanLaptop(page);
 	await expect(page.getByText('1 of 1 to check')).toBeVisible();
+	// The scanner is freed after the scan: a loaded model is too much memory for a phone.
+	expect(page.workers()).toEqual([]);
 	await expect(heading(page)).toBeFocused();
 	await expectFits(page);
 	await page.getByRole('button', { name: 'No', exact: true }).click();
@@ -221,7 +222,6 @@ test('past scans: open, delete, undo', async ({ page }) => {
 test('reloading in the middle loses nothing', async ({ page }) => {
 	needsLaptopPhoto();
 	await scanLaptop(page);
-	await needsRealStore(page);
 	await page.reload();
 	await expect(heading(page)).toHaveText('Is this an NVMe SSD?');
 	await page.getByRole('button', { name: 'Yes' }).click();

@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
 export const LAPTOP_PHOTO = 'tests/photos/laptop_6.jpg';
-/** The first scan loads the model and the engine, which takes a while with the real scanner. */
+/** The first scan loads the model and the engine, which takes a while. */
 const SCAN_LIMIT = { timeout: 40_000 };
 
 export type Upload = string | { name: string; mimeType: string; buffer: Buffer };
@@ -83,10 +83,4 @@ export async function expectFits(page: Page) {
 		return { tooWide: Math.max(0, scrollWidth - clientWidth), small };
 	});
 	expect(problems).toEqual({ tooWide: 0, small: [] });
-}
-
-/** The stand-in store forgets everything on reload. The real one uses the browser's database. */
-export async function needsRealStore(page: Page) {
-	const databases = await page.evaluate(async () => (await indexedDB.databases()).length);
-	test.skip(databases === 0, 'Scans are not saved yet: storage is still the stand-in.');
 }

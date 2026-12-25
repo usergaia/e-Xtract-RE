@@ -13,13 +13,16 @@
 	import { focusHeading } from '#lib/scan/screen-changes.svelte.ts';
 	import { session } from '#lib/scan/session.svelte.ts';
 	import SplitView from '#lib/scan/SplitView.svelte';
-	import { getScanner } from '#lib/scan/the-scanner.ts';
+	import { disposeScanner, getScanner } from '#lib/scan/the-scanner.ts';
 	import { text } from '#lib/text.ts';
 
 	let { data } = $props();
 	const model = $derived(MODELS[data.device]);
-	const run = new ScanRun(loadPhoto, getScanner);
-	onDestroy(() => run.cancel());
+	const run = new ScanRun(loadPhoto, getScanner, disposeScanner);
+	onDestroy(() => {
+		run.cancel();
+		disposeScanner();
+	});
 
 	async function follow(scanning: Promise<Detection[] | null>) {
 		void tick().then(focusHeading);

@@ -15,18 +15,20 @@ const RESULT: ScanResult = {
 
 function setUp(scan: (request: ScanRequest) => Promise<ScanResult>, openPhoto = async () => makePhoto()) {
 	const scanner: Scanner = { isDownloaded: async () => true, scan: vi.fn(scan), dispose: vi.fn() };
-	return { run: new ScanRun(openPhoto, () => scanner), scanner };
+	const free = vi.fn();
+	return { run: new ScanRun(openPhoto, () => scanner, free), scanner, free };
 }
 
 describe('ScanRun', () => {
 	it('returns what was found and stays busy until the next screen opens', async () => {
-		const { run } = setUp(async ({ onProgress }) => {
+		const { run, free } = setUp(async ({ onProgress }) => {
 			onProgress?.({ stage: 'scanning' });
 			return RESULT;
 		});
 		expect(await run.start(file, model)).toEqual(RESULT.detections);
 		expect([run.running, run.error, run.progress]).toEqual([true, null, { stage: 'scanning' }]);
 		expect(run.photo).not.toBeNull();
+		expect(free).toHaveBeenCalledOnce();
 	});
 
 	it('asks for another photo when this one cannot be opened', async () => {
@@ -53,13 +55,14 @@ describe('ScanRun', () => {
 	});
 
 	it('calls anything unexpected a stopped scanner', async () => {
-		const { run } = setUp(() => Promise.reject(new TypeError('?')));
+		const { run, free } = setUp(() => Promise.reject(new TypeError('?')));
 		await run.start(file, model);
 		expect(run.error).toBe('engine-failed');
+		expect(free).toHaveBeenCalledOnce();
 	});
 
-	it('stops without an error when cancelled', async () => {
-		const { run } = setUp(
+	it('stops without an error when cancelled, and keeps the scanner for the next photo', async () => {
+		const { run, free } = setUp(
 			({ signal }) =>
 				new Promise((_, reject) => signal?.addEventListener('abort', () => reject(signal.reason)))
 		);
@@ -68,5 +71,6 @@ describe('ScanRun', () => {
 		run.cancel();
 		expect(await scanning).toBeNull();
 		expect([run.running, run.error, run.photo]).toEqual([false, null, null]);
+		expect(free).not.toHaveBeenCalled();
 	});
 });

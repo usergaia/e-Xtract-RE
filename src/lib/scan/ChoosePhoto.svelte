@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { ModelSpec, ScanErrorCode } from '#lib/contracts/scanner.ts';
+	import { ENGINE_DOWNLOAD_BYTES } from '#lib/data/models.ts';
 	import { text } from '#lib/text.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import { inMegabytes } from './megabytes.ts';
@@ -17,6 +18,7 @@
 	let { model, error, onpick, onretry }: Props = $props();
 	/** The same photo can be scanned again, unless the photo itself was the problem. */
 	const canRetry = $derived(error !== null && error !== 'unreadable-photo');
+	const firstDownload = $derived(inMegabytes(model.bytes + ENGINE_DOWNLOAD_BYTES));
 	const downloaded = $derived(
 		getScanner()
 			.isDownloaded(model)
@@ -37,7 +39,7 @@
 	<PhotoButtons {onpick} quiet={canRetry} />
 </div>
 {#await downloaded then isDownloaded}
-	{#if !isDownloaded}<p class="soft">{text.photo.firstDownload(inMegabytes(model.bytes))}</p>{/if}
+	{#if !isDownloaded}<p class="soft">{text.photo.firstDownload(firstDownload)}</p>{/if}
 {/await}
 
 <style>

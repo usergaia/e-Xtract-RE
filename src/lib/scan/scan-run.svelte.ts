@@ -16,11 +16,18 @@ export class ScanRun {
 	error = $state<ScanErrorCode | null>(null);
 	#openPhoto: (file: Blob) => Promise<Photo>;
 	#getScanner: () => Scanner;
+	#freeScanner: () => void;
 	#stop: AbortController | null = null;
 
-	constructor(openPhoto: (file: Blob) => Promise<Photo>, getScanner: () => Scanner) {
+	constructor(
+		openPhoto: (file: Blob) => Promise<Photo>,
+		getScanner: () => Scanner,
+		/** Called when a scan has ended. After a cancel the scanner stays: another photo is likely. */
+		freeScanner: () => void
+	) {
 		this.#openPhoto = openPhoto;
 		this.#getScanner = getScanner;
+		this.#freeScanner = freeScanner;
 	}
 
 	/** Resolves with null when it failed (see `error`) or was cancelled. */
@@ -68,6 +75,8 @@ export class ScanRun {
 			return signal.aborted ? null : result.detections;
 		} catch (error) {
 			return this.#fail(signal, error instanceof ScanError ? error.code : 'engine-failed');
+		} finally {
+			if (!signal.aborted) this.#freeScanner();
 		}
 	}
 
