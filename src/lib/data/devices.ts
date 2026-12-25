@@ -12,6 +12,9 @@ export interface DeviceInfo {
 	parts: PartLabel[];
 }
 
+/** What we look up on iFixit when a computer has no model name. Their guides use these words. */
+export const CUSTOM_BUILT = 'Desktop PC';
+
 export const DEVICES: Record<DeviceId, DeviceInfo> = {
 	smartphone: {
 		name: 'Smartphone',

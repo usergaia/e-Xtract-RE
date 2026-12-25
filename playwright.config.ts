@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-/** `PORT` lets each worktree test on its own port. */
+/** Set `PORT` to test while another copy of the app runs on this one. */
 const port = Number(process.env.PORT ?? 4300);
 
 export default defineConfig({
