@@ -24,7 +24,10 @@ export const photosMissing = !referencePhotos.every(({ name }) => existsSync(new
 export const MISSING_PHOTOS =
 	'tests/photos/ is local only: put the 32 reference photos there to run this test';
 
-/** Headless Edge only uses the graphics card when told to. */
+/**
+ * Makes sure that headless Edge uses the graphics card. It may do so without these too, so leaving them out
+ * doesn't test the processor. Tests do that with an engine file that is broken on purpose.
+ */
 export const GRAPHICS_CARD = { args: ['--enable-gpu', '--enable-unsafe-webgpu'] };
 
 /** Makes the photos available to the page as /test-photos/<name>. */
