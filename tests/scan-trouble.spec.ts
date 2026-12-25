@@ -142,3 +142,16 @@ test('two tabs with the same scan keep each other’s choices, and a deleted sca
 	await comeBackTo(page);
 	await expect(page.getByText('Your scans will show up here.')).toBeVisible();
 });
+
+test('opening the camera for a close-up keeps a part that isn’t saved yet', async ({ page }) => {
+	await scanLaptopFully(page);
+	await page.getByRole('link', { name: 'Add a missing part' }).click();
+	await page.getByRole('application').click();
+	await page.getByLabel('Name').fill('LCD cable');
+	const refreshed = page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 1000)));
+	await comeBackTo(page); // the camera hides the page
+	await refreshed;
+	await expect(page.getByLabel('Name')).toHaveValue('LCD cable');
+	await page.getByRole('button', { name: 'Add part' }).click();
+	await expect(heading(page)).toHaveText('5 parts found');
+});
