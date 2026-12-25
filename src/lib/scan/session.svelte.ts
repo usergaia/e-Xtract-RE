@@ -14,6 +14,8 @@ import {
 } from './part-changes.ts';
 import { tabMemory, type VisitMemory } from './visit.ts';
 
+type Change = (parts: Part[]) => Part[];
+
 const keepInMemory = async (photo: Photo): Promise<Photo> => ({
 	...photo,
 	blob: new Blob([await photo.blob.arrayBuffer()], { type: photo.blob.type })
@@ -28,11 +30,16 @@ export class ScanSession {
 	scan = $state.raw<Scan | null>(null);
 	/** How many parts there were to check when this scan was opened. */
 	toCheck = $state(0);
+	/** Set this when nobody looked at the scan here for a while: another tab may have changed or deleted it. */
+	mayBeOutdated = false;
 	#openStore: () => ScanStore;
 	#store: ScanStore | undefined;
 	#memory: VisitMemory;
 	#tell: (message: string) => void;
 	#saveFailed = false;
+	#caughtUp = Promise.resolve();
+	/** Changes that wait until the stored scan has been read again. null when nothing has to wait. */
+	#meanwhile: Change[] | null = null;
 
 	constructor(
 		openStore: () => ScanStore,
@@ -57,9 +64,18 @@ export class ScanSession {
 		return this.parts.find((part) => part.id === id);
 	}
 
-	/** After a reload: picks up where this tab left off. */
+	/** Every screen calls this first. It brings the scan back after a reload, and up to date after an absence. */
 	async restore() {
-		if (this.scan) return;
+		if (!this.scan) return this.#reopen();
+		if (this.mayBeOutdated) {
+			this.mayBeOutdated = false;
+			this.#meanwhile ??= [];
+			this.#caughtUp = this.#caughtUp.then(() => this.#catchUp());
+		}
+		await this.#caughtUp;
+	}
+
+	async #reopen() {
 		const { device, scanId, toCheck } = this.#memory.read();
 		this.device ??= device;
 		if (!scanId) return;
@@ -67,6 +83,26 @@ export class ScanSession {
 		if (this.scan || !saved) return;
 		this.scan = saved;
 		this.toCheck = toCheck;
+	}
+
+	/** Takes over what another tab did, and does the changes made in the meantime again on top of it. */
+	async #catchUp() {
+		this.#meanwhile ??= [];
+		const id = this.scan?.id;
+		// No news when reading fails, or when the scan couldn't be saved: then it exists only here.
+		const canRead = id && !this.#saveFailed;
+		const stored = canRead ? await this.store.get(id).catch(() => undefined) : undefined;
+		const changes = this.#meanwhile;
+		this.#meanwhile = null;
+		if (this.scan && this.scan.id === id) {
+			if (stored) {
+				const parts = changes.reduce((parts, change) => change(parts), stored.parts);
+				// The photo never changes. Keeping the same object saves opening it again.
+				this.scan = { ...stored, photo: this.scan.photo, parts };
+			} else if (stored === null && this.parts.length) this.#show(null);
+			// "Past scans" doesn't show scans without parts, so nobody deleted this one: it was tidied away.
+		}
+		if (changes.length || stored === null) await this.#save();
 	}
 
 	chooseDevice(device: DeviceId) {
@@ -89,13 +125,12 @@ export class ScanSession {
 	}
 
 	changePart(id: string, change: (part: Part) => Part) {
-		const part = this.part(id);
-		if (part) this.#setParts(withPart(this.parts, change(part)));
+		this.#change((parts) => parts.map((part) => (part.id === id ? change(part) : part)));
 	}
 
 	/** Adds a part drawn by hand, or replaces the one it was made from. */
 	putPart(part: Part) {
-		this.#setParts(withPart(this.parts, withFittingPlan(part)));
+		this.#change((parts) => withPart(parts, withFittingPlan(part)));
 	}
 
 	/** Returns a function that puts the part back. */
@@ -104,9 +139,9 @@ export class ScanSession {
 		const index = this.parts.findIndex((part) => part.id === id);
 		const removed = this.parts[index];
 		if (!removed) return () => {};
-		this.#setParts(withoutPart(this.parts, id));
+		this.#change((parts) => withoutPart(parts, id));
 		return () => {
-			if (this.scan?.id === scanId) this.#setParts(withPartAt(this.parts, removed, index));
+			if (this.scan?.id === scanId) this.#change((parts) => withPartAt(parts, removed, index));
 		};
 	}
 
@@ -152,10 +187,12 @@ export class ScanSession {
 		this.#memory.write({ device: this.device, scanId, toCheck: this.toCheck, models });
 	}
 
-	#setParts(parts: Part[]) {
+	#change(change: Change) {
 		if (!this.scan) return;
-		this.scan = { ...this.scan, parts };
-		void this.#save();
+		if (this.mayBeOutdated) void this.restore();
+		this.scan = { ...this.scan, parts: change(this.parts) };
+		if (this.#meanwhile) this.#meanwhile.push(change);
+		else void this.#save();
 	}
 
 	/** A scan without parts is only kept while it is open: it isn't worth a place in "Past scans". */
