@@ -4,6 +4,7 @@
 	import { text } from '#lib/text.ts';
 	import Button from '#lib/ui/Button.svelte';
 	import PartCrop from './PartCrop.svelte';
+	import { shortDate } from './scan-date.ts';
 
 	let { scan, onopen, onremove }: { scan: Scan; onopen: () => void; onremove: () => void } = $props();
 	const titleId = $derived(`scan-${scan.id}`);
@@ -16,7 +17,7 @@
 		{/each}
 	</div>
 	<div id={titleId}>
-		<h2>{DEVICES[scan.device].name}</h2>
+		<h2>{DEVICES[scan.device].name}, {shortDate(scan.createdAt)}</h2>
 		<p class="soft">{text.parts.found(scan.parts.length)}</p>
 	</div>
 	<div class="actions">
