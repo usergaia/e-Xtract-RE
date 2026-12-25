@@ -2,7 +2,6 @@
 	import type { ScanProgress } from '#lib/contracts/scanner.ts';
 	import { text } from '#lib/text.ts';
 	import Button from '#lib/ui/Button.svelte';
-	import { inMegabytes } from './megabytes.ts';
 
 	let { progress, oncancel }: { progress: ScanProgress | null; oncancel: () => void } = $props();
 	const stage = $derived(progress?.stage ?? 'preparing');
@@ -14,12 +13,8 @@
 	{#if download}
 		<progress max={download.totalBytes} value={download.loadedBytes} aria-label={text.scanning.downloading}
 		></progress>
-		<p class="soft">
-			{text.scanning.downloaded(inMegabytes(download.loadedBytes), inMegabytes(download.totalBytes))}
-		</p>
-	{:else}
-		<p class="soft">{text.scanning.staysHere}</p>
 	{/if}
+	<p class="soft">{text.scanning.staysHere}</p>
 	<Button size="large" onclick={oncancel}>{text.scanning.cancel}</Button>
 </div>
 
