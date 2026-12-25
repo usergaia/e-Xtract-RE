@@ -48,22 +48,18 @@ const scan = (page: Page, change: Partial<ModelSpec> = {}) =>
 		const stages = progress.map(({ stage }) => stage).filter((stage, i, all) => stage !== all[i - 1]);
 		return { stages, progress, detections: [] as Detection[], backend: '', code: '', ...result };
 	}, change);
-const isDownloaded = (page: Page) => page.evaluate(() => window.scanner.isDownloaded(window.model));
 
 test('downloads a model once and keeps it loaded', async ({ page }) => {
 	const downloads: string[] = [];
 	page.on('request', (request) => request.url().endsWith('.onnx') && downloads.push(request.url()));
-	expect(await isDownloaded(page)).toBe(false);
 
 	const first = await scan(page);
 	expect(first.stages).toEqual(['downloading', 'preparing', 'scanning']);
 	expect(first.progress.length).toBeLessThan(110);
 	expect(first).toMatchObject({ backend: 'webgpu', photoSize: { width: 1600, height: 1200 } });
-	expect(await isDownloaded(page)).toBe(true);
 	expect((await scan(page)).stages).toEqual(['scanning']);
 
 	await openScanner(page);
-	expect(await isDownloaded(page)).toBe(true);
 	expect((await scan(page)).stages).toEqual(['preparing', 'scanning']);
 	expect(downloads).toHaveLength(1);
 });
@@ -105,8 +101,9 @@ test('finishes on the processor when the graphics card fails', async ({ page }) 
 test('refuses a wrong or missing model file and works afterwards', async ({ page }) => {
 	expect((await scan(page, { sha256: 'something else' })).code).toBe('download-failed');
 	expect((await scan(page, { url: '/models/missing.onnx' })).code).toBe('download-failed');
-	expect(await isDownloaded(page)).toBe(false);
-	expect((await scan(page)).code).toBe('');
+	const right = await scan(page);
+	expect(right.code).toBe('');
+	expect(right.stages[0]).toBe('downloading'); // the wrong ones weren't kept
 });
 
 test('tells that a file is not a photo, before it downloads anything', async ({ page }) => {

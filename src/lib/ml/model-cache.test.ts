@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ModelSpec } from '#lib/contracts/scanner.ts';
-import { isModelStored, readStoredModel, storeModel } from './model-cache.ts';
+import { readStoredModel, storeModel } from './model-cache.ts';
 
 const bytes = new Uint8Array([1, 2, 3]);
 const sha256 = Buffer.from(await crypto.subtle.digest('SHA-256', bytes)).toString('hex');
@@ -32,10 +32,8 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe('model cache', () => {
 	it('gives back what was stored', async () => {
-		expect(await isModelStored(model)).toBe(false);
 		expect(await readStoredModel(model)).toBeNull();
 		await storeModel(model, bytes);
-		expect(await isModelStored(model)).toBe(true);
 		expect(await readStoredModel(model)).toEqual(bytes);
 	});
 
@@ -45,7 +43,8 @@ describe('model cache', () => {
 		await storeModel(old, bytes);
 		await storeModel(other, bytes);
 		await storeModel(model, bytes);
-		expect(await Promise.all([old, other, model].map(isModelStored))).toEqual([false, true, true]);
+		const kept = (await cache.keys()).map(({ url }) => url.split('/').slice(-2).join('/'));
+		expect(kept).toEqual(['router/other', `laptop/${sha256}`]);
 	});
 
 	it.each([
@@ -68,7 +67,6 @@ describe('model cache', () => {
 	])('goes on without storing when Cache Storage %s', async (_, prepare) => {
 		prepare();
 		await expect(storeModel(model, bytes)).resolves.toBeUndefined();
-		expect(await isModelStored(model)).toBe(false);
 		expect(await readStoredModel(model)).toBeNull();
 	});
 });

@@ -9,12 +9,11 @@ const file = new Blob(['file']);
 const RESULT: ScanResult = {
 	detections: [{ label: 'fan', score: 0.9, box: [0, 0, 1, 1] }],
 	photoSize: { width: 1600, height: 1200 },
-	backend: 'wasm',
-	milliseconds: 1
+	backend: 'wasm'
 };
 
 function setUp(scan: (request: ScanRequest) => Promise<ScanResult>, openPhoto = async () => makePhoto()) {
-	const scanner: Scanner = { isDownloaded: async () => true, scan: vi.fn(scan), dispose: vi.fn() };
+	const scanner: Scanner = { scan: vi.fn(scan), dispose: vi.fn() };
 	const free = vi.fn();
 	return { attempt: new ScanAttempt(openPhoto, () => scanner, free), scanner, free };
 }

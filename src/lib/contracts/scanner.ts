@@ -36,13 +36,9 @@ export interface ScanResult {
 	detections: Detection[];
 	photoSize: Size;
 	backend: ScanBackend;
-	/** Time spent finding parts, without download and start-up. */
-	milliseconds: number;
 }
 
 export interface Scanner {
-	/** True when a scan with this model needs no download. */
-	isDownloaded(model: ModelSpec): Promise<boolean>;
 	/** Rejects with a ScanError, or with the signal's reason when aborted. */
 	scan(request: ScanRequest): Promise<ScanResult>;
 	/** Frees the worker, the model and all graphics memory. The scanner can't be used afterwards. */

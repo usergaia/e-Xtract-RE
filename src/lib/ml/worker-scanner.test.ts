@@ -8,8 +8,7 @@ const photo = new Blob();
 const result: ScanResult = {
 	detections: [],
 	photoSize: { width: 1, height: 1 },
-	backend: 'wasm',
-	milliseconds: 1
+	backend: 'wasm'
 };
 
 let workers: FakeWorker[] = [];
@@ -47,7 +46,6 @@ describe('WorkerScanner', () => {
 		worker().answer({ type: 'done', id: 1, result });
 		expect(await scan).toBe(result);
 		expect(onProgress).toHaveBeenCalledWith({ stage: 'scanning' });
-		expect(await scanner.isDownloaded(model)).toBe(true);
 		void scanner.scan({ photo, model });
 		expect(workers).toHaveLength(1);
 	});

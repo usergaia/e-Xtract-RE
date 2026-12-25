@@ -1,6 +1,5 @@
 import {
 	ScanError,
-	type ModelSpec,
 	type ScanBackend,
 	type ScanErrorCode,
 	type Scanner,
@@ -8,7 +7,6 @@ import {
 	type ScanResult
 } from '#lib/contracts/scanner.ts';
 import type { FromWorker, ToWorker } from './messages.ts';
-import { isModelStored } from './model-cache.ts';
 
 interface Job extends ScanRequest {
 	resolve: (result: ScanResult) => void;
@@ -26,18 +24,12 @@ export interface DeviceNotes {
 export class WorkerScanner implements Scanner {
 	#worker: Worker | null = null;
 	#notes: DeviceNotes;
-	/** The model the worker has loaded; it can scan without a download even if the browser kept nothing. */
-	#loadedModel: string | null = null;
 	#jobs = new Map<number, Job>();
 	#lastId = 0;
 	#disposed = false;
 
 	constructor(notes: DeviceNotes = { graphicsCardFailed: false }) {
 		this.#notes = notes;
-	}
-
-	async isDownloaded(model: ModelSpec) {
-		return this.#loadedModel === model.sha256 || (await isModelStored(model));
 	}
 
 	scan(request: ScanRequest): Promise<ScanResult> {
@@ -47,7 +39,6 @@ export class WorkerScanner implements Scanner {
 			const id = ++this.#lastId;
 			const onAbort = () => {
 				this.#finish(id)?.reject(request.signal?.reason);
-				this.#loadedModel = null; // The worker may already be changing models.
 				this.#worker?.postMessage({ type: 'cancel', id } satisfies ToWorker);
 			};
 			request.signal?.addEventListener('abort', onAbort);
@@ -89,9 +80,7 @@ export class WorkerScanner implements Scanner {
 			const engineBroke = message.code !== 'download-failed' && message.backend === 'webgpu';
 			return this.#recover(id, message.code, message.reason, engineBroke);
 		}
-		const job = this.#finish(id);
-		this.#loadedModel = job?.model.sha256 ?? this.#loadedModel;
-		job?.resolve(message.result);
+		this.#finish(id)?.resolve(message.result);
 	}
 
 	/**
@@ -108,7 +97,6 @@ export class WorkerScanner implements Scanner {
 	#stopWorker() {
 		this.#worker?.terminate();
 		this.#worker = null;
-		this.#loadedModel = null;
 	}
 
 	#reject(id: number, code: ScanErrorCode, cause: string) {

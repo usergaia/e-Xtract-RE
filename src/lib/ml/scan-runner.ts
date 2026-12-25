@@ -28,10 +28,9 @@ export class ScanRunner {
 		const detector = await this.#load(scan, this.backend);
 		scan.signal.throwIfAborted();
 		scan.onProgress({ stage: 'scanning' });
-		const start = performance.now();
 		const rows = await detector.run(toModelInput(pixels));
 		const detections = removeDuplicates(decodeOutput(rows, place, scan.model.labels));
-		return { detections, photoSize, backend: this.backend, milliseconds: performance.now() - start };
+		return { detections, photoSize, backend: this.backend };
 	}
 
 	async #load({ model, onProgress, signal }: Scan, backend: ScanBackend): Promise<Detector> {

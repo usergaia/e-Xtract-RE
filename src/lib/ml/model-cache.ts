@@ -24,15 +24,6 @@ export async function readStoredModel(model: ModelSpec): Promise<Uint8Array<Arra
 	}
 }
 
-/** Only looks whether it is there. Checking what is in it would mean reading all of it. */
-export async function isModelStored(model: ModelSpec): Promise<boolean> {
-	try {
-		return Boolean(await (await openCache())?.match(keyOf(model)));
-	} catch {
-		return false;
-	}
-}
-
 /** Stores a checked model and removes older versions of it. */
 export async function storeModel(model: ModelSpec, bytes: Uint8Array<ArrayBuffer>): Promise<void> {
 	try {
