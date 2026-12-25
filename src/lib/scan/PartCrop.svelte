@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Part, Photo } from '#lib/contracts/part.ts';
 	import { clipShape, cropArea, photoOf, photoSeenThrough, placeAt, ratioOf } from './geometry.ts';
-	import { showPhoto } from './photo-urls.ts';
+	import { showPhoto } from '#lib/photo/photo-urls.ts';
 
 	/**
 	 * One part, cut out of its photo. It fills its parent, or as much of `--crop-width` by

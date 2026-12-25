@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { holdPhotoUrl } from '#lib/scan/photo-urls.ts';
+	import { holdPhotoUrl } from '#lib/photo/photo-urls.ts';
 	import ScreenChanges from '#lib/scan/ScreenChanges.svelte';
 	import { session } from '#lib/scan/session.svelte.ts';
 

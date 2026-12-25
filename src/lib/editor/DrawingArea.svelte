@@ -5,7 +5,7 @@
 	import type { Corner } from './mark.ts';
 	import DrawingTools from './DrawingTools.svelte';
 	import MarkOverlay from './MarkOverlay.svelte';
-	import { showPhoto } from './show-photo.ts';
+	import { showPhoto } from '#lib/photo/photo-urls.ts';
 	import type { Sketch } from './sketch.svelte.ts';
 	import { CENTER, toPercent, toPhoto } from './view.ts';
 

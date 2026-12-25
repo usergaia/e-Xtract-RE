@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { Photo } from '#lib/contracts/part.ts';
-	import { showPhoto } from './photo-urls.ts';
+	import { showPhoto } from '#lib/photo/photo-urls.ts';
 
 	/** The whole photo, in its own shape, as large as fits. `children` lie exactly on top of it. */
 	interface Props {

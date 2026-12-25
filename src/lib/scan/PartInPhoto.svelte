@@ -3,7 +3,7 @@
 	import { areaSeenThrough, cropArea, photoOf, photoSeenThrough, placeAt, zoomOn } from './geometry.ts';
 	import PartCrop from './PartCrop.svelte';
 	import PartOutline from './PartOutline.svelte';
-	import { showPhoto } from './photo-urls.ts';
+	import { showPhoto } from '#lib/photo/photo-urls.ts';
 
 	/** The photo, darkened and zoomed in on one part that stays lit: "Is this a …?" */
 	interface Props {
