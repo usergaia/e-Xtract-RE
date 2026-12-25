@@ -1,16 +1,10 @@
 import { execFileSync } from 'node:child_process';
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import type { ViteDevServer } from 'vite';
 import type { DeviceId } from '../src/lib/contracts/part.ts';
 import type { ModelSpec, Scanner } from '../src/lib/contracts/scanner.ts';
 import { DEVICE_IDS } from '../src/lib/data/devices.ts';
-import {
-	GRAPHICS_CARD,
-	MISSING_PHOTOS,
-	photosMissing,
-	servePhotos,
-	startDevServer
-} from './scanner-setup.ts';
+import { startDevServer, type DevServer } from './dev-server.ts';
+import { GRAPHICS_CARD, MISSING_PHOTOS, photosMissing, servePhotos } from './scanner-setup.ts';
 
 /**
  * Memory has to stay flat, however many photos someone scans. Measured from outside, as the operating system
@@ -22,9 +16,9 @@ const NOISE_MB = 200;
 test.use({ launchOptions: GRAPHICS_CARD });
 test.skip(photosMissing, MISSING_PHOTOS);
 
-let dev: { server: ViteDevServer; url: string };
+let dev: DevServer;
 test.beforeAll(async () => void (dev = await startDevServer()));
-test.afterAll(() => dev.server.close());
+test.afterAll(() => dev.close());
 
 const megabytesOf = (ids: number[]) => {
 	const [command, ...options] =

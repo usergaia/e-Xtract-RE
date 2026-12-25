@@ -1,13 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
-import type { ViteDevServer } from 'vite';
 import type { ModelSpec, Scanner, ScanProgress } from '../src/lib/contracts/scanner.ts';
-import {
-	GRAPHICS_CARD,
-	MISSING_PHOTOS,
-	photosMissing,
-	servePhotos,
-	startDevServer
-} from './scanner-setup.ts';
+import { startDevServer, type DevServer } from './dev-server.ts';
+import { GRAPHICS_CARD, MISSING_PHOTOS, photosMissing, servePhotos } from './scanner-setup.ts';
 
 /** The scanner as the screens use it, through createScanner(). */
 declare global {
@@ -23,9 +17,9 @@ const PHOTO = '/test-photos/laptop_6.jpg';
 test.use({ launchOptions: GRAPHICS_CARD });
 test.skip(photosMissing, MISSING_PHOTOS);
 
-let dev: { server: ViteDevServer; url: string };
+let dev: DevServer;
 test.beforeAll(async () => void (dev = await startDevServer()));
-test.afterAll(() => dev.server.close());
+test.afterAll(() => dev.close());
 
 async function openScanner(page: Page) {
 	await page.goto(dev.url);

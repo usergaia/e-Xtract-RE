@@ -1,15 +1,14 @@
 import { expect, test } from '@playwright/test';
-import type { ViteDevServer } from 'vite';
 import type { Scan } from '../src/lib/contracts/storage.ts';
-import { startDevServer } from './scanner-setup.ts';
+import { startDevServer, type DevServer } from './dev-server.ts';
 
 /** What the unit tests can't show: a real browser keeping photos, and running out of room. */
 const ROOM = 3_000_000;
 const PHOTO_BYTES = 1_000_000;
 
-let dev: { server: ViteDevServer; url: string };
+let dev: DevServer;
 test.beforeAll(async () => void (dev = await startDevServer()));
-test.afterAll(() => dev.server.close());
+test.afterAll(() => dev.close());
 
 test('keeps photos after a reload and tells when there is no room left', async ({ page, context }) => {
 	const store = '/src/lib/storage/index.ts';

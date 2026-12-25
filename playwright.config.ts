@@ -14,7 +14,7 @@ export default defineConfig({
 	projects: [
 		{ name: 'desktop', use: { ...devices['Desktop Edge'], channel: 'msedge' } },
 		// The scanner has no screen, so its tests run once.
-		{ name: 'phone', testIgnore: /scanner/, use: { ...devices['Pixel 7'], channel: 'msedge' } }
+		{ name: 'phone', testIgnore: '**/scanner*.spec.ts', use: { ...devices['Pixel 7'], channel: 'msedge' } }
 	],
 	webServer: {
 		command: `pnpm build --mode test && pnpm preview --host 127.0.0.1 --port ${port} --strictPort`,

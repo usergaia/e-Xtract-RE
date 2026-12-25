@@ -1,18 +1,17 @@
 import { expect, test, type Page } from '@playwright/test';
-import type { ViteDevServer } from 'vite';
 import type { DeviceId } from '../src/lib/contracts/part.ts';
 import type { Detection, ModelSpec, ScanBackend } from '../src/lib/contracts/scanner.ts';
 import { DEVICE_IDS } from '../src/lib/data/devices.ts';
 import { INPUT_SIZE } from '../src/lib/ml/letterbox.ts';
 import { MIN_SCORE } from '../src/lib/ml/decode.ts';
 import { overlap, SAME_OBJECT_OVERLAP } from '../src/lib/ml/overlaps.ts';
+import { startDevServer, type DevServer } from './dev-server.ts';
 import {
 	GRAPHICS_CARD,
 	MISSING_PHOTOS,
 	photosMissing,
 	referencePhotos,
 	servePhotos,
-	startDevServer,
 	type ReferencePhoto
 } from './scanner-setup.ts';
 
@@ -32,9 +31,9 @@ const MIN_OVERLAP = 0.8;
 
 test.use({ launchOptions: GRAPHICS_CARD });
 
-let dev: { server: ViteDevServer; url: string };
+let dev: DevServer;
 test.beforeAll(async () => void (dev = await startDevServer()));
-test.afterAll(() => dev.server.close());
+test.afterAll(() => dev.close());
 
 /** Runs in the page: the scanner's own steps, without removing duplicates. */
 const scanAll = (page: Page, device: DeviceId, backend: ScanBackend, photos: string[]) =>
