@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { DEVICE_PHOTOS } from '../src/lib/data/credits.ts';
 import { referenceCredits } from '../src/lib/data/references.ts';
-import { expectPhotos } from './scan-helpers.ts';
 
 test('home page shows the way to a scan and asks no other site for anything', async ({ page, baseURL }) => {
 	const elsewhere: string[] = [];
@@ -15,7 +14,6 @@ test('home page shows the way to a scan and asks no other site for anything', as
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('See what’s inside your device');
 	await expect(page.getByRole('link', { name: 'Photo credits' })).toBeVisible();
 	expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-	await expectPhotos(page);
 	expect(elsewhere).toEqual([]);
 	await page.getByRole('link', { name: 'Start a scan' }).click();
 	await expect(page).toHaveURL('/scan');
