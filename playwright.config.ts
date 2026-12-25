@@ -16,7 +16,7 @@ export default defineConfig({
 		{ name: 'phone', use: { ...devices['Pixel 7'], channel: 'msedge' } }
 	],
 	webServer: {
-		command: `pnpm build && pnpm preview --host 127.0.0.1 --port ${port} --strictPort`,
+		command: `pnpm build --mode test && pnpm preview --host 127.0.0.1 --port ${port} --strictPort`,
 		url: `http://127.0.0.1:${port}`,
 		reuseExistingServer: true,
 		timeout: 90_000
