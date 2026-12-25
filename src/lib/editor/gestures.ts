@@ -1,5 +1,6 @@
 import type { Point, Size } from '#lib/contracts/part.ts';
-import { clamp, moveMark, type Corner, type Mark } from './mark.ts';
+import { clamp } from '#lib/photo/fractions.ts';
+import { moveMark, type Corner, type Mark } from './mark.ts';
 import type { Sketch } from './sketch.svelte.ts';
 import { pan, toPhoto, zoomTo } from './view.ts';
 

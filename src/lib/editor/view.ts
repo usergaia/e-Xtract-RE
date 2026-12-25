@@ -1,5 +1,5 @@
 import type { Box, Point, Size } from '#lib/contracts/part.ts';
-import { clamp } from './mark.ts';
+import { clamp } from '#lib/photo/fractions.ts';
 
 export const MIN_ZOOM = 1;
 export const MAX_ZOOM = 6;
@@ -13,9 +13,6 @@ export interface View {
 	x: number;
 	y: number;
 }
-
-const PERCENT = 100;
-export const toPercent = (fraction: number) => `${fraction * PERCENT}%`;
 
 export const WHOLE_PHOTO: View = { zoom: MIN_ZOOM, x: 0, y: 0 };
 /** The middle of the drawing area. */

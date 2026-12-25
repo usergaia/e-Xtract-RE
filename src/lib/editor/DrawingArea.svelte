@@ -5,9 +5,10 @@
 	import type { Corner } from './mark.ts';
 	import DrawingTools from './DrawingTools.svelte';
 	import MarkOverlay from './MarkOverlay.svelte';
+	import { toPercent } from '#lib/photo/fractions.ts';
 	import { showPhoto } from '#lib/photo/photo-urls.ts';
 	import type { Sketch } from './sketch.svelte.ts';
-	import { CENTER, toPercent, toPhoto } from './view.ts';
+	import { CENTER, toPhoto } from './view.ts';
 
 	let { sketch, photo }: { sketch: Sketch; photo: Photo } = $props();
 

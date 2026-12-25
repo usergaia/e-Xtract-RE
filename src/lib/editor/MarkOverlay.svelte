@@ -1,18 +1,16 @@
 <script lang="ts">
-	import type { Point } from '#lib/contracts/part.ts';
+	import { svgPoints, toPercent } from '#lib/photo/fractions.ts';
 	import { CORNERS } from './mark.ts';
 	import type { Sketch } from './sketch.svelte.ts';
-	import { toArea, toPercent } from './view.ts';
+	import { toArea } from './view.ts';
 
 	/** The marked part: everything around it goes dark, and it can be pulled at its corners. */
 	let { sketch }: { sketch: Sketch } = $props();
 
-	const join = (points: readonly Point[]) => points.map((point) => point.join()).join(' ');
-
 	const mark = $derived(sketch.mark);
 	const [left, top] = $derived(toArea(sketch.view, [mark?.box[0] ?? 0, mark?.box[1] ?? 0]));
 	const [right, bottom] = $derived(toArea(sketch.view, [mark?.box[2] ?? 0, mark?.box[3] ?? 0]));
-	const line = $derived(join(sketch.line.map((point) => toArea(sketch.view, point))));
+	const line = $derived(svgPoints(sketch.line.map((point) => toArea(sketch.view, point))));
 </script>
 
 {#if mark}
@@ -27,8 +25,8 @@
 		{#if mark.outline}
 			<svg viewBox="0 0 1 1" preserveAspectRatio="none">
 				<!-- A hole in a surface that is larger than any photo. -->
-				<path d="M-500-500h1000v1000h-1000zM{join(mark.outline)}z" />
-				<polygon points={join(mark.outline)} />
+				<path d="M-500-500h1000v1000h-1000zM{svgPoints(mark.outline)}z" />
+				<polygon points={svgPoints(mark.outline)} />
 			</svg>
 		{/if}
 		{#each CORNERS as corner (corner)}
@@ -43,13 +41,15 @@
 <style>
 	.mark {
 		--shade: rgb(0 0 0 / 0.5);
+		--frame: 2px;
 		position: absolute;
-		border: 2px solid var(--yellow);
+		border: var(--frame) solid var(--yellow);
 		box-shadow: 0 0 0 9999px var(--shade);
 		cursor: move;
 	}
 	.freehand {
-		border: 1.5px dashed rgb(249 240 71 / 0.65);
+		--frame: 1.5px;
+		border: var(--frame) dashed color-mix(in srgb, var(--yellow) 65%, transparent);
 		box-shadow: none;
 	}
 	.fixed {
@@ -69,7 +69,8 @@
 	}
 	polygon,
 	polyline {
-		fill: rgb(249 240 71 / 0.12);
+		fill: var(--yellow);
+		fill-opacity: 0.12;
 		stroke: var(--yellow);
 		stroke-width: 2.5;
 		stroke-linejoin: round;
@@ -79,47 +80,52 @@
 		fill: none;
 	}
 
-	/* A small dot with a touch area of 44 px, which lies mostly outside so that small parts can be moved. */
+	/* A small dot on each corner. Its touch area lies mostly outside, so that small parts can be moved. */
 	i {
 		--dot: 16px;
-		--outside: -9px;
+		--ring: 2px;
+		--touch: 44px;
+		/* The dot's middle lies on the middle of the frame's line. */
+		--outside: calc((var(--dot) + var(--frame)) / -2);
+		/* The touch area ends 4px past the dot, counted from inside its ring. */
+		--inwards: calc(-4px - var(--ring));
 		position: absolute;
 		width: var(--dot);
 		height: var(--dot);
 		border-radius: 50%;
 		background: var(--yellow);
-		border: 2px solid var(--page);
+		border: var(--ring) solid var(--page);
 		cursor: nwse-resize;
 	}
 	i::after {
 		content: '';
 		position: absolute;
-		width: 44px;
-		height: 44px;
+		width: var(--touch);
+		height: var(--touch);
 	}
 	.top {
 		top: var(--outside);
 	}
 	.top::after {
-		bottom: -6px;
+		bottom: var(--inwards);
 	}
 	.bottom {
 		bottom: var(--outside);
 	}
 	.bottom::after {
-		top: -6px;
+		top: var(--inwards);
 	}
 	.left {
 		left: var(--outside);
 	}
 	.left::after {
-		right: -6px;
+		right: var(--inwards);
 	}
 	.right {
 		right: var(--outside);
 	}
 	.right::after {
-		left: -6px;
+		left: var(--inwards);
 	}
 	.top.right,
 	.bottom.left {

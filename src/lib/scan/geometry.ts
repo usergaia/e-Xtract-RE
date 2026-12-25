@@ -1,4 +1,5 @@
 import type { Box, Part, Photo, Point, Size } from '#lib/contracts/part.ts';
+import { clamp, toPercent } from '#lib/photo/fractions.ts';
 
 /** A rectangle in fractions of the photo (or of whatever it is drawn on). */
 export interface Area {
@@ -12,9 +13,6 @@ export interface Area {
 const CROP_MARGIN = 0.03;
 /** Keeps crops of a wrongly drawn, empty box from having no size at all. */
 const SMALLEST_SIDE = 0.002;
-const PERCENT = 100;
-
-const limit = (value: number, least: number, most: number) => Math.min(most, Math.max(least, value));
 
 export const photoOf = (part: Part, scanPhoto: Photo): Photo => part.closeUp ?? scanPhoto;
 
@@ -41,7 +39,7 @@ export const ratioOf = (area: Area, photo: Size) => (area.width * photo.width) /
 
 /** CSS that puts something at this area of its parent. */
 export const placeAt = ({ left, top, width, height }: Area) =>
-	`left:${left * PERCENT}%;top:${top * PERCENT}%;width:${width * PERCENT}%;height:${height * PERCENT}%`;
+	`left:${toPercent(left)};top:${toPercent(top)};width:${toPercent(width)};height:${toPercent(height)}`;
 
 /** Where the whole photo goes, seen from a window that shows only `view` of it. */
 export const photoSeenThrough = (view: Area): Area => ({
@@ -78,7 +76,7 @@ export function zoomOn(part: Area, photo: Size, { ratio, fill, most }: Zoom): Ar
 	const fillingWindow = Math.min(photo.width, photo.height * ratio);
 	const wholePhoto = Math.max(photo.width, photo.height * ratio);
 	const wanted = Math.max(partWidth, partHeight * ratio) / fill;
-	const viewWidth = limit(wanted, fillingWindow / most, wholePhoto);
+	const viewWidth = clamp(wanted, fillingWindow / most, wholePhoto);
 	const width = viewWidth / photo.width;
 	const height = viewWidth / ratio / photo.height;
 	return {
@@ -91,11 +89,8 @@ export function zoomOn(part: Area, photo: Size, { ratio, fill, most }: Zoom): Ar
 
 /** Start of a stretch of this length around the centre, kept inside 0 to 1 when it fits. */
 const centred = (centre: number, length: number) =>
-	length >= 1 ? (1 - length) / 2 : limit(centre - length / 2, 0, 1 - length);
+	length >= 1 ? (1 - length) / 2 : clamp(centre - length / 2, 0, 1 - length);
 
 /** An outline's points, for `clip-path: polygon(…)`. */
 export const clipShape = (outline: Point[] | null) =>
-	outline ? `polygon(${outline.map(([x, y]) => `${x * PERCENT}% ${y * PERCENT}%`).join()})` : undefined;
-
-/** An outline's points, for an SVG with a viewBox of 1 x 1. */
-export const svgPoints = (outline: Point[]) => outline.map((point) => point.join()).join(' ');
+	outline ? `polygon(${outline.map(([x, y]) => `${toPercent(x)} ${toPercent(y)}`).join()})` : undefined;

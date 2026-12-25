@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Point } from '#lib/contracts/part.ts';
-	import { svgPoints } from './geometry.ts';
+	import { svgPoints } from '#lib/photo/fractions.ts';
 
 	/** The line around a part: its hand-drawn shape, or a rounded box. Fills its positioned parent. */
 	let {

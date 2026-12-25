@@ -1,4 +1,5 @@
 import type { Box, Point, Size } from '#lib/contracts/part.ts';
+import { clamp } from '#lib/photo/fractions.ts';
 
 /** Where a part is. Boxes and points are fractions of the photo, an outline is in fractions of its box. */
 export interface Mark {
@@ -12,8 +13,6 @@ export const CORNERS: Corner[] = ['top-left', 'top-right', 'bottom-left', 'botto
 
 /** Enough points for any shape a finger can draw, and few enough to store and draw quickly. */
 const MAX_OUTLINE_POINTS = 70;
-
-export const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 
 export function boxAround(points: readonly Point[]): Box {
 	const across = points.map(([x]) => x);
