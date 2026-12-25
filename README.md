@@ -36,4 +36,8 @@ Versions, tests, folders and rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
 - **iFixit, Wikipedia, Wikidata, US EPA and Lenovo** are where the guides, descriptions and safety advice come from.
 - **The laptop photo above** is from an [iFixit guide](https://www.ifixit.com/Guide/x/167284), [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/). The app credits every photo it uses.
 
+## License
+
+The code is under [AGPL-3.0](LICENSE). Photos and quotes keep the licenses of their owners.
+
 Non-commercial project.
