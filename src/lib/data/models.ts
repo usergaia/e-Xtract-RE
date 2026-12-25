@@ -1,7 +1,7 @@
 import type { ModelSpec } from '#lib/contracts/scanner.ts';
 import type { DeviceId } from '#lib/contracts/part.ts';
 
-/** The public model files, locked to one version. How to change them: README, "Changing a model". */
+/** The public model files, locked to one version. How to change them: CONTRIBUTING.md, "Changing a model". */
 const PUBLISHED_MODELS =
 	'https://huggingface.co/usergaia/extract-models/resolve/7157739f42e9d04f78051d40213afadd92083483';
 
