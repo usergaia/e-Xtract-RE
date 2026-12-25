@@ -1,0 +1,6 @@
+# Refuse to install with a Node version the tools don't support (see package.json).
+engineStrict: true
+
+# Install scripts stay blocked. protobufjs (used by onnxruntime-web) works without its one.
+allowBuilds:
+  protobufjs: false

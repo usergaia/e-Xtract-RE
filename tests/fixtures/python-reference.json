@@ -1,0 +1,644 @@
+{
+ "smartphone": {
+  "device": "smartphone",
+  "names": [
+   "Speaker",
+   "battery",
+   "board",
+   "camera",
+   "charging-port",
+   "rvib",
+   "svib"
+  ],
+  "photos": {
+   "smartphone_0.jpg": {
+    "width": 1600,
+    "height": 1200,
+    "detections": []
+   },
+   "smartphone_1.jpg": {
+    "width": 1600,
+    "height": 1200,
+    "detections": []
+   },
+   "smartphone_2.jpg": {
+    "width": 1600,
+    "height": 1200,
+    "detections": []
+   },
+   "smartphone_3.jpg": {
+    "width": 1600,
+    "height": 1200,
+    "detections": [
+     {
+      "label": "camera",
+      "score": 0.2866,
+      "box": [
+       0.23477,
+       0.22342,
+       0.31893,
+       0.35686
+      ]
+     }
+    ]
+   },
+   "smartphone_4.jpg": {
+    "width": 1600,
+    "height": 1200,
+    "detections": []
+   },
+   "smartphone_5.jpg": {
+    "width": 1600,
+    "height": 1200,
+    "detections": [
+     {
+      "label": "camera",
+      "score": 0.8335,
+      "box": [
+       0.36198,
+       0.13157,
+       0.5476,
+       0.35171
+      ]
+     }
+    ]
+   },
+   "smartphone_6.jpg": {
+    "width": 1600,
+    "height": 1200,
+    "detections": [
+     {
+      "label": "battery",
+      "score": 0.2745,
+      "box": [
+       0.44895,
+       -0.00027,
+       0.9986,
+       0.63901
+      ]
+     }
+    ]
+   },
+   "smartphone_7.jpg": {
+    "width": 1600,
+    "height": 1200,
+    "detections": [
+     {
+      "label": "battery",
+      "score": 0.808,
+      "box": [
+       0.34875,
+       0.31028,
+       0.76195,
+       0.56239
+      ]
+     },
+     {
+      "label": "rvib",
+      "score": 0.3246,
+      "box": [
+       0.65128,
+       0.73933,
+       0.70705,
+       0.78717
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "laptop": {
+  "device": "laptop",
+  "names": [
+   "battery",
+   "fan",
+   "hard-drive",
+   "keyboard",
+   "ram",
+   "ram-covered",
+   "screw",
+   "ssd-covered",
+   "ssd-nvme",
+   "ssd-sata",
+   "wifi-card",
+   "wifi-card-covered"
+  ],
+  "photos": {
+   "laptop_0.jpg": {
+    "width": 1600,
+    "height": 1200,
+    "detections": []
+   },
+   "laptop_1.jpg": {
+    "width": 1600,
+    "height": 1200,
+    "detections": []
+   },
+   "laptop_2.jpg": {
+    "width": 1600,
+    "height": 1200,
+    "detections": [
+     {
+      "label": "fan",
+      "score": 0.77,
+      "box": [
+       0.62995,
+       0.51631,
+       0.69529,
+       0.59244
+      ]
+     },
+     {
+      "label": "battery",
+      "score": 0.3308,
+      "box": [
+       0.56895,
+       0.63792,
+       0.83717,
+       0.76316
+      ]
+     }
+    ]
+   },
+   "laptop_3.jpg": {
+    "width": 1600,
+    "height": 1200,
+    "detections": [
+     {
+      "label": "ssd-nvme",
+      "score": 0.9041,
+      "box": [
+       0.87857,
+       0.5496,
+       0.99929,
+       0.88714
+      ]
+     },
+     {
+      "label": "fan",
+      "score": 0.8259,
+      "box": [
+       0.3561,
+       0.29361,
+       0.49646,
+       0.44459
+      ]
+     },
+     {
+      "label": "ssd-nvme",
+      "score": 0.715,
+      "box": [
+       0.32805,
+       0.46163,
+       0.43131,
+       0.53229
+      ]
+     },
+     {
+      "label": "battery",
+      "score": 0.6622,
+      "box": [
+       0.03797,
+       0.55582,
+       0.78722,
+       0.87635
+      ]
+     },
+     {
+      "label": "battery",
+      "score": 0.5844,
+      "box": [
+       0.13899,
+       0.57965,
+       0.88659,
+       0.88409
+      ]
+     }
+    ]
+   },
+   "laptop_4.jpg": {
+    "width": 1600,
+    "height": 1200,
+    "detections": []
+   },
+   "laptop_5.jpg": {
+    "width": 1600,
+    "height": 1200,
+    "detections": []
+   },
+   "laptop_6.jpg": {
+    "width": 1600,
+    "height": 1200,
+    "detections": [
+     {
+      "label": "ssd-nvme",
+      "score": 0.9003,
+      "box": [
+       0.80283,
+       0.50145,
+       0.90282,
+       0.75034
+      ]
+     },
+     {
+      "label": "battery",
+      "score": 0.8286,
+      "box": [
+       0.17514,
+       0.49912,
+       0.82569,
+       0.73874
+      ]
+     },
+     {
+      "label": "fan",
+      "score": 0.823,
+      "box": [
+       0.41546,
+       0.31048,
+       0.5458,
+       0.4264
+      ]
+     },
+     {
+      "label": "ssd-nvme",
+      "score": 0.7308,
+      "box": [
+       0.3974,
+       0.43469,
+       0.47268,
+       0.48953
+      ]
+     }
+    ]
+   },
+   "laptop_7.jpg": {
+    "width": 1600,
+    "height": 1200,
+    "detections": [
+     {
+      "label": "battery",
+      "score": 0.7875,
+      "box": [
+       0.01314,
+       0.4656,
+       0.76166,
+       0.72974
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "router": {
+  "device": "telecom",
+  "names": [
+   "antenna",
+   "phone-board",
+   "phone-speaker",
+   "router-board"
+  ],
+  "photos": {
+   "router_0.jpg": {
+    "width": 1600,
+    "height": 1200,
+    "detections": [
+     {
+      "label": "router-board",
+      "score": 0.8214,
+      "box": [
+       0.13839,
+       0.08637,
+       0.8849,
+       0.93024
+      ]
+     }
+    ]
+   },
+   "router_1.jpg": {
+    "width": 1600,
+    "height": 1200,
+    "detections": [
+     {
+      "label": "phone-board",
+      "score": 0.6612,
+      "box": [
+       0.21283,
+       0.06148,
+       0.96226,
+       1.00713
+      ]
+     },
+     {
+      "label": "phone-board",
+      "score": 0.4444,
+      "box": [
+       0.06268,
+       0.00241,
+       0.81237,
+       0.97931
+      ]
+     },
+     {
+      "label": "router-board",
+      "score": 0.3227,
+      "box": [
+       0.01301,
+       0.00058,
+       0.76238,
+       0.9783
+      ]
+     }
+    ]
+   },
+   "router_2.jpg": {
+    "width": 1600,
+    "height": 1200,
+    "detections": [
+     {
+      "label": "phone-board",
+      "score": 0.5705,
+      "box": [
+       0.01339,
+       0.00279,
+       0.75705,
+       0.98108
+      ]
+     }
+    ]
+   },
+   "router_3.jpg": {
+    "width": 1600,
+    "height": 1200,
+    "detections": [
+     {
+      "label": "router-board",
+      "score": 0.6786,
+      "box": [
+       0.03766,
+       0.0198,
+       0.78722,
+       1.01021
+      ]
+     },
+     {
+      "label": "router-board",
+      "score": 0.6116,
+      "box": [
+       0.21267,
+       0.02386,
+       0.96221,
+       1.00839
+      ]
+     }
+    ]
+   },
+   "router_4.jpg": {
+    "width": 1600,
+    "height": 1200,
+    "detections": []
+   },
+   "router_5.jpg": {
+    "width": 1600,
+    "height": 1200,
+    "detections": [
+     {
+      "label": "router-board",
+      "score": 0.7846,
+      "box": [
+       0.08769,
+       0.00354,
+       0.83724,
+       0.96881
+      ]
+     },
+     {
+      "label": "router-board",
+      "score": 0.3646,
+      "box": [
+       0.23769,
+       0.00022,
+       0.98724,
+       0.96979
+      ]
+     }
+    ]
+   },
+   "router_6.jpg": {
+    "width": 1600,
+    "height": 1200,
+    "detections": []
+   },
+   "router_7.jpg": {
+    "width": 1600,
+    "height": 1200,
+    "detections": [
+     {
+      "label": "phone-speaker",
+      "score": 0.3733,
+      "box": [
+       0.28917,
+       0.12937,
+       1.01728,
+       1.00409
+      ]
+     },
+     {
+      "label": "antenna",
+      "score": 0.2991,
+      "box": [
+       0.2677,
+       0.08935,
+       1.00902,
+       1.0016
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "computer": {
+  "device": "computer",
+  "names": [
+   "HDD",
+   "SSD",
+   "SSD-sata",
+   "case",
+   "cmos",
+   "cooler",
+   "cpu",
+   "fan",
+   "gpu",
+   "mboard",
+   "psu",
+   "ram"
+  ],
+  "photos": {
+   "computer_0.jpg": {
+    "width": 1600,
+    "height": 1200,
+    "detections": []
+   },
+   "computer_1.jpg": {
+    "width": 1600,
+    "height": 1200,
+    "detections": []
+   },
+   "computer_2.jpg": {
+    "width": 1600,
+    "height": 1200,
+    "detections": [
+     {
+      "label": "case",
+      "score": 0.687,
+      "box": [
+       0.26291,
+       0.00283,
+       0.99378,
+       0.96428
+      ]
+     }
+    ]
+   },
+   "computer_3.jpg": {
+    "width": 1600,
+    "height": 1200,
+    "detections": [
+     {
+      "label": "mboard",
+      "score": 0.3226,
+      "box": [
+       0.06675,
+       -0.00255,
+       0.77406,
+       0.74796
+      ]
+     }
+    ]
+   },
+   "computer_4.jpg": {
+    "width": 1600,
+    "height": 1200,
+    "detections": []
+   },
+   "computer_5.jpg": {
+    "width": 1600,
+    "height": 1200,
+    "detections": [
+     {
+      "label": "HDD",
+      "score": 0.3403,
+      "box": [
+       -0.00012,
+       0.06547,
+       0.22237,
+       0.24993
+      ]
+     },
+     {
+      "label": "case",
+      "score": 0.2873,
+      "box": [
+       0.26372,
+       -0.00352,
+       1.00455,
+       0.9771
+      ]
+     }
+    ]
+   },
+   "computer_6.jpg": {
+    "width": 1600,
+    "height": 1200,
+    "detections": [
+     {
+      "label": "mboard",
+      "score": 0.8005,
+      "box": [
+       4e-05,
+       0.01716,
+       0.64256,
+       1.00257
+      ]
+     },
+     {
+      "label": "cmos",
+      "score": 0.6959,
+      "box": [
+       0.23674,
+       0.91083,
+       0.31438,
+       0.99887
+      ]
+     },
+     {
+      "label": "ram",
+      "score": 0.6428,
+      "box": [
+       0.42421,
+       0.00117,
+       0.4979,
+       0.57193
+      ]
+     },
+     {
+      "label": "ram",
+      "score": 0.4875,
+      "box": [
+       0.34447,
+       0.00091,
+       0.42709,
+       0.55984
+      ]
+     },
+     {
+      "label": "cooler",
+      "score": 0.4307,
+      "box": [
+       -0.00013,
+       0.10423,
+       0.05554,
+       0.46078
+      ]
+     }
+    ]
+   },
+   "computer_7.jpg": {
+    "width": 1600,
+    "height": 1200,
+    "detections": [
+     {
+      "label": "cpu",
+      "score": 0.8707,
+      "box": [
+       0.34172,
+       0.31246,
+       0.40901,
+       0.42238
+      ]
+     },
+     {
+      "label": "mboard",
+      "score": 0.75,
+      "box": [
+       0.21026,
+       0.20605,
+       0.57786,
+       0.89046
+      ]
+     },
+     {
+      "label": "case",
+      "score": 0.7304,
+      "box": [
+       0.26313,
+       -0.01579,
+       0.99636,
+       0.98197
+      ]
+     }
+    ]
+   }
+  }
+ }
+}
