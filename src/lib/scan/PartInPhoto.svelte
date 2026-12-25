@@ -44,7 +44,7 @@
 	img {
 		position: absolute;
 		max-width: none;
-		filter: brightness(0.42) saturate(0.7);
+		filter: var(--dimmed);
 	}
 	.part {
 		position: absolute;

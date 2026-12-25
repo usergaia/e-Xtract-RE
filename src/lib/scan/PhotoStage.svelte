@@ -45,6 +45,6 @@
 		height: 100%;
 	}
 	.dim {
-		filter: brightness(0.42) saturate(0.7);
+		filter: var(--dimmed);
 	}
 </style>
