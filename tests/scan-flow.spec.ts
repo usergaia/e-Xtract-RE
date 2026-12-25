@@ -25,8 +25,8 @@ test('from the device to a plan for a part', async ({ page }) => {
 	needsLaptopPhoto();
 	await scanLaptop(page);
 	await expect(page.getByText('1 of 1 to check')).toBeVisible();
-	// The scanner is freed after the scan: a loaded model is too much memory for a phone.
-	expect(page.workers()).toEqual([]);
+	// The scanner is freed after the scan: a loaded model is too much for a phone. The browser takes a moment.
+	await expect.poll(() => page.workers().length, { timeout: 10_000 }).toBe(0);
 	await expect(heading(page)).toBeFocused();
 	await expectFits(page);
 	await page.getByRole('button', { name: 'No', exact: true }).click();
