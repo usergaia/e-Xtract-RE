@@ -110,6 +110,7 @@ export const text = {
 		mark: 'Mark a part',
 		added: (part: string) => `${part} added`,
 		removed: (part: string) => `${part} removed`,
+		changed: 'Changes saved',
 		undo: 'Undo'
 	},
 	part: {

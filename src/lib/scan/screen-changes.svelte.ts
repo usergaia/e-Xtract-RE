@@ -1,4 +1,5 @@
-import { afterNavigate, onNavigate } from '$app/navigation';
+import { afterNavigate, goto, onNavigate } from '$app/navigation';
+import { resolve } from '$app/paths';
 import { tick } from 'svelte';
 import { prefersReducedMotion } from 'svelte/motion';
 import { notices } from '#lib/ui/notices.svelte.ts';
@@ -11,6 +12,9 @@ class OpenedPart {
 	pictureName = (id: string) => (id === this.id ? 'part' : undefined);
 }
 export const openedPart = new OpenedPart();
+
+/** Address of the screen before this one, when Back leads there. */
+let cameFrom: string | null = null;
 
 const canAnimate = () => 'startViewTransition' in document && !prefersReducedMotion.current;
 
@@ -36,9 +40,20 @@ export function followScreenChanges() {
 			});
 		});
 	});
-	afterNavigate(({ type }) => {
+	afterNavigate(({ type, from }) => {
+		cameFrom = from && type !== 'popstate' ? from.url.pathname + from.url.search : null;
 		if (type !== 'enter') focusHeading();
 	});
+}
+
+/**
+ * Leaves a screen that is finished, such as the editor after saving. Back won't return to it, and
+ * won't show the next screen twice either when that is where the person came from.
+ */
+export async function leaveTo(screen: '/scan/check' | '/scan/parts' | `/scan/part?id=${string}`) {
+	const address = resolve(screen);
+	if (cameFrom === address) history.back();
+	else await goto(address, { replace: true });
 }
 
 /** The same fade and focus for a change that stays at one address, such as the next question. */

@@ -1,10 +1,11 @@
 const SHORT_MS = 3500;
-/** Long enough to read a sentence, or to reach "Undo". */
+/** Long enough to read a whole sentence, or to reach "Undo". */
 const LONG_MS = 7000;
+const SHORT_MESSAGE = 40;
 
 interface NoticeOptions {
 	undo?: () => void;
-	/** Keeps the message when the next screen opens. */
+	/** For a message shown just before another screen opens: it stays there too. */
 	stays?: boolean;
 }
 
@@ -36,12 +37,14 @@ class Notices {
 
 	resume() {
 		this.pause();
-		this.#timer = setTimeout(() => this.hide(), this.undo || this.#stays ? LONG_MS : SHORT_MS);
+		const isShort = !this.undo && (this.message ?? '').length < SHORT_MESSAGE;
+		this.#timer = setTimeout(() => this.hide(), isShort ? SHORT_MS : LONG_MS);
 	}
 
 	/** Called when another screen opens. */
 	screenChanged() {
-		if (!this.#stays) this.hide();
+		if (this.#stays) this.#stays = false;
+		else this.hide();
 	}
 }
 

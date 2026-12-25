@@ -13,8 +13,12 @@
 	let picked = $state<string | null>(null);
 
 	async function saveImage() {
-		downloadPicture(await drawParts(scan));
-		notices.show(text.parts.imageSaved);
+		try {
+			downloadPicture(await drawParts(scan));
+			notices.show(text.parts.imageSaved);
+		} catch {
+			notices.show(text.app.problem);
+		}
 	}
 </script>
 

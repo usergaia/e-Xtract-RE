@@ -110,9 +110,13 @@ export class ScanSession {
 		};
 	}
 
-	/** Scans in which something was found, newest first. */
+	/** Scans in which something was found, newest first. Deletes empty ones left behind by closed tabs. */
 	async past() {
 		const scans = await this.store.list();
+		const openScan = this.#memory.read().scanId;
+		for (const { id, parts } of scans) {
+			if (!parts.length && id !== openScan) await this.store.remove(id).catch(() => {});
+		}
 		return scans.filter(({ parts }) => parts.length > 0);
 	}
 
