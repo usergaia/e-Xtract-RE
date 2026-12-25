@@ -32,10 +32,8 @@ Versions, tests, folders and rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Credits
 
-- **Phaethon** laid the groundwork: the concept behind e-Xtract and the
-  [models](https://huggingface.co/usergaia/extract-models) that find the parts.
+- **Phaethon** laid the groundwork: the concept behind e-Xtract and the [models](https://huggingface.co/usergaia/extract-models) that find the parts.
 - **iFixit, Wikipedia, Wikidata, US EPA and Lenovo** are where the guides, descriptions and safety advice come from.
-- **The laptop photo above** is from an [iFixit guide](https://www.ifixit.com/Guide/x/167284),
-  [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/). The app credits every photo it uses.
+- **The laptop photo above** is from an [iFixit guide](https://www.ifixit.com/Guide/x/167284), [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/). The app credits every photo it uses.
 
 Non-commercial project.

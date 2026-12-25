@@ -14,7 +14,7 @@ export const text = {
 		home: 'e-Xtract home',
 		mainNav: 'Main',
 		footerNav: 'Footer',
-		privacy: 'Your photos never leave your device. The scanner downloads to your browser and runs there.',
+		privacy: 'Your photos never leave your device. We don’t collect any personal information.',
 		nonCommercial: 'Non-commercial project',
 		opensNewTab: 'opens in a new tab',
 		from: 'From',
