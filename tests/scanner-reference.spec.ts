@@ -1,9 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { ViteDevServer } from 'vite';
 import type { DeviceId } from '../src/lib/contracts/part.ts';
-import type { Detection, ScanBackend } from '../src/lib/contracts/scanner.ts';
+import type { Detection, ModelSpec, ScanBackend } from '../src/lib/contracts/scanner.ts';
 import { DEVICE_IDS } from '../src/lib/data/devices.ts';
-import { MODELS } from '../src/lib/data/models.ts';
 import { INPUT_SIZE } from '../src/lib/ml/letterbox.ts';
 import { MIN_SCORE } from '../src/lib/ml/decode.ts';
 import { overlap, SAME_OBJECT_OVERLAP } from '../src/lib/ml/overlaps.ts';
@@ -40,11 +39,13 @@ test.afterAll(() => dev.server.close());
 /** Runs in the page: the scanner's own steps, without removing duplicates. */
 const scanAll = (page: Page, device: DeviceId, backend: ScanBackend, photos: string[]) =>
 	page.evaluate(
-		async ({ model, backend, photos }) => {
+		async ({ device, backend, photos }) => {
 			const load = (file: string) => import(/* @vite-ignore */ `/src/lib/ml/${file}.ts`);
 			const [{ createDetector }, { readPhotoPixels }, { toModelInput }, { decodeOutput }] = await Promise.all(
 				['detector', 'photo-pixels', 'letterbox', 'decode'].map(load)
 			);
+			const { MODELS } = await import(/* @vite-ignore */ '/src/lib/data/models.ts' as string);
+			const model: ModelSpec = MODELS[device];
 			const bytes = new Uint8Array(await (await fetch(model.url)).arrayBuffer());
 			const detector = await createDetector(backend, bytes);
 			const found: Detection[][] = [];
@@ -55,7 +56,7 @@ const scanAll = (page: Page, device: DeviceId, backend: ScanBackend, photos: str
 			await detector.release();
 			return found;
 		},
-		{ model: MODELS[device], backend, photos }
+		{ device, backend, photos }
 	);
 
 /**
@@ -81,7 +82,9 @@ function compare(photo: ReferencePhoto, found: Detection[]) {
 			continue;
 		}
 		left.splice(left.indexOf(best), 1);
-		const distances = best.box.map((value, i) => Math.abs(value - (expected.box[i] ?? NaN)) * (size[i % 2] ?? NaN));
+		const distances = best.box.map(
+			(value, i) => Math.abs(value - (expected.box[i] ?? NaN)) * (size[i % 2] ?? NaN)
+		);
 		pairs.push({ score: Math.abs(best.score - expected.score), box: Math.max(...distances) });
 	}
 	const name = ({ label, score }: Detection) => `${photo.name} ${label} ${score.toFixed(3)}`;
