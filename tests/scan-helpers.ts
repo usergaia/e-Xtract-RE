@@ -11,7 +11,18 @@ export const needsLaptopPhoto = () =>
 	test.skip(!existsSync(LAPTOP_PHOTO), `${LAPTOP_PHOTO} is missing. Test photos are local only.`);
 
 export const heading = (page: Page) => page.getByRole('heading', { level: 1 });
-export const partList = (page: Page) => page.getByRole('main').getByRole('listitem').getByRole('link');
+const partLinks = (page: Page) => page.locator('main li a[href^="/scan/part?"]');
+
+/** The names in the list of parts, in their order. Battery and fan score almost the same, so it can vary. */
+export const partNames = async (page: Page) =>
+	(await partLinks(page).allTextContents()).map((name) => name.trim().replace(/\s+/g, ' '));
+
+export const parts = (page: Page) => partLinks(page).all();
+
+export async function openPart(page: Page, name: string) {
+	await partLinks(page).filter({ hasText: name }).click();
+	await expect(heading(page)).toHaveText(name);
+}
 
 /** From the home of the scan screens to a chosen photo. */
 export async function upload(page: Page, device: string, photo: Upload) {

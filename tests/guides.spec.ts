@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { SOURCES } from '../src/lib/data/sources.ts';
-import { expectFits, heading, needsLaptopPhoto, scanLaptopFully } from './scan-helpers.ts';
+import { expectFits, heading, needsLaptopPhoto, openPart, scanLaptopFully } from './scan-helpers.ts';
 
 const IFIXIT = 'https://www.ifixit.com/api/**';
 const FOUND = {
@@ -24,7 +24,7 @@ test('guides from iFixit: found, nothing, failed', async ({ page }) => {
 		return route.fulfill({ json: FOUND, headers: { 'access-control-allow-origin': '*' } });
 	});
 	await scanLaptopFully(page);
-	await page.getByRole('link', { name: 'Battery' }).click();
+	await openPart(page, 'Battery');
 	await page.getByRole('link', { name: 'Find a guide' }).click();
 	await expect(heading(page)).toHaveText('Battery removal guides');
 	expect(asked).toEqual([]);
@@ -49,7 +49,8 @@ test('guides from iFixit: found, nothing, failed', async ({ page }) => {
 		route.fulfill({ json: { results: [] }, headers: { 'access-control-allow-origin': '*' } })
 	);
 	await page.getByRole('link', { name: 'Back' }).click();
-	await page.getByRole('link', { name: 'Next: fan' }).click();
+	await page.getByRole('link', { name: 'All parts' }).click();
+	await openPart(page, 'Fan');
 	await page.getByRole('link', { name: 'Find a guide' }).click();
 	await expect(page.getByLabel('Device model')).toHaveValue('Acer Aspire 5');
 	await expect(page.getByRole('heading', { name: 'No guides found' })).toBeVisible();

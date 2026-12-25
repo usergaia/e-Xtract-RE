@@ -7,7 +7,9 @@ import {
 	makePhoto,
 	needsLaptopPhoto,
 	needsRealStore,
-	partList,
+	openPart,
+	partNames,
+	parts,
 	scanLaptop,
 	scanLaptopFully,
 	upload
@@ -34,11 +36,11 @@ test('from the device to a plan for a part', async ({ page }) => {
 
 	await expect(page).toHaveURL('/scan/parts');
 	await expect(heading(page)).toHaveText('4 parts found');
-	await expect(partList(page)).toHaveText(['NVMe SSD', 'Battery', 'Fan', 'Wi-Fi card', 'Add a missing part']);
+	expect((await partNames(page)).toSorted()).toEqual(['Battery', 'Fan', 'NVMe SSD', 'Wi-Fi card']);
+	await expect(page.getByRole('link', { name: 'Add a missing part' })).toBeVisible();
 	await expectFits(page);
 
-	await page.getByRole('link', { name: 'Battery' }).click();
-	await expect(heading(page)).toHaveText('Battery');
+	await openPart(page, 'Battery');
 	await expect(heading(page)).toBeFocused();
 	await expect(page.getByText('Don’t jab the battery')).toBeVisible();
 	await expect(page.getByRole('button', { name: /^Sell/ })).toHaveCount(0);
@@ -47,8 +49,12 @@ test('from the device to a plan for a part', async ({ page }) => {
 	await expect(page.getByRole('link', { name: 'Open Google Maps' })).toHaveAttribute('target', '_blank');
 	await expectFits(page);
 
-	await page.getByRole('link', { name: 'Next: fan' }).click();
-	await expect(heading(page)).toHaveText('Fan');
+	const next = page.getByRole('link', { name: /^Next: / });
+	const nextName = ((await next.textContent()) ?? '').trim().replace('Next: ', '');
+	await next.click();
+	await expect(heading(page)).toHaveText(new RegExp(nextName, 'i'));
+	await page.getByRole('link', { name: 'All parts' }).click();
+	await openPart(page, 'Fan');
 	await page.getByRole('button', { name: /^Sell/ }).click();
 	await expect(page.getByRole('link', { name: 'See prices on Carousell' })).toHaveAttribute(
 		'href',
@@ -90,7 +96,8 @@ test('not sure: compare with examples, now or later', async ({ page }) => {
 	await page.getByRole('link', { name: 'Compare photos' }).click();
 	await expect(heading(page)).toHaveText('Which one looks like yours?');
 	await examples.filter({ hasText: 'Wi-Fi card' }).click();
-	await expect(partList(page).nth(3)).toHaveText('Wi-Fi card');
+	await expect(heading(page)).toHaveText('4 parts found');
+	expect(await partNames(page)).toContain('Wi-Fi card');
 	// Back must not lead into a question that is already answered.
 	await page.goBack();
 	await expect(heading(page)).toHaveText('Wi-Fi card');
@@ -99,19 +106,21 @@ test('not sure: compare with examples, now or later', async ({ page }) => {
 test('remove a part, undo, add one and edit one', async ({ page }) => {
 	needsLaptopPhoto();
 	await scanLaptopFully(page);
-	await page.getByRole('link', { name: 'Fan' }).click();
+	const before = await partNames(page);
+	await openPart(page, 'Fan');
 	await page.getByRole('button', { name: 'Remove from list' }).click();
 	await expect(heading(page)).toHaveText('3 parts found');
 	await expect(page.getByRole('status')).toContainText('Fan removed');
 	await page.getByRole('button', { name: 'Undo' }).click();
-	await expect(partList(page).nth(2)).toHaveText('Fan');
+	await expect(heading(page)).toHaveText('4 parts found');
+	expect(await partNames(page)).toEqual(before);
 
 	await page.getByRole('link', { name: 'Add a missing part' }).click();
 	await expect(heading(page)).toHaveText('Mark the part');
 	await page.getByRole('link', { name: 'Back' }).click();
 	await expect(heading(page)).toHaveText('4 parts found');
 
-	await page.getByRole('link', { name: 'Fan' }).click();
+	await openPart(page, 'Fan');
 	await page.getByRole('link', { name: 'Edit' }).click();
 	await expect(heading(page)).toHaveText('Edit part');
 	await page.getByRole('button', { name: 'Save changes' }).click();
@@ -136,7 +145,7 @@ test('labels in the photo never cover each other', async ({ page }) => {
 		});
 	await expect.poll(async () => (await overlaps()).shown).toBeGreaterThan(1);
 	expect((await overlaps()).covered).toBe(false);
-	for (const part of await partList(page).all()) {
+	for (const part of await parts(page)) {
 		await part.focus();
 		expect((await overlaps()).covered).toBe(false);
 	}
@@ -216,7 +225,7 @@ test('reloading in the middle loses nothing', async ({ page }) => {
 	await page.reload();
 	await expect(heading(page)).toHaveText('Is this an NVMe SSD?');
 	await page.getByRole('button', { name: 'Yes' }).click();
-	await page.getByRole('link', { name: 'Battery' }).click();
+	await openPart(page, 'Battery');
 	await page.getByRole('button', { name: /^Keep/ }).click();
 	await page.reload();
 	await expect(page.getByRole('button', { name: /^Keep/ })).toHaveAttribute('aria-pressed', 'true');
