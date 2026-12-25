@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
-	import { DEVICES } from '#lib/data/devices.ts';
+	import { CUSTOM_BUILT, DEVICES } from '#lib/data/devices.ts';
 	import { adviceFor, PARTS } from '#lib/data/parts.ts';
 	import { GuideSearch } from '#lib/guides/guide-search.svelte.ts';
 	import GuideResults from '#lib/guides/GuideResults.svelte';
@@ -22,7 +22,7 @@
 
 	function search(model: string) {
 		session.rememberModel(device, model);
-		void guides.search(`${model || text.guides.customBuilt} ${searchName(part)}`.trim());
+		void guides.search(`${model || CUSTOM_BUILT} ${searchName(part)}`.trim());
 	}
 
 	// Someone who typed their model for another part doesn't have to do it again.

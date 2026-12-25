@@ -1,5 +1,5 @@
 /**
- * The words every module shares. Builders code against these files; only the lead changes them.
+ * The words every module shares. A change here concerns the scanner, storage, the editor and the screens.
  */
 export type DeviceId = 'smartphone' | 'laptop' | 'computer' | 'telecom';
 

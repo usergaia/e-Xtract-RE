@@ -1,14 +1,11 @@
 import type { ModelSpec } from '#lib/contracts/scanner.ts';
 import type { DeviceId } from '#lib/contracts/part.ts';
 
-/**
- * The public model files, locked to one version: a new upload changes nothing until this line and the
- * sizes and hashes below are updated together.
- */
+/** The public model files, locked to one version. How to change them: README, "Changing a model". */
 const PUBLISHED_MODELS =
 	'https://huggingface.co/usergaia/extract-models/resolve/7157739f42e9d04f78051d40213afadd92083483';
 
-/** Development and tests read the copies in static/models, so they don't download 100 MB each time. */
+/** Development and tests read the copies in models/, so they don't download 100 MB each time. */
 const MODEL_BASE_URL = import.meta.env.MODE === 'production' ? PUBLISHED_MODELS : '/models';
 
 /** The engine itself, as sent to the browser (compressed). Comes on top of the first model download. */

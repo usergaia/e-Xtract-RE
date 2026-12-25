@@ -5,7 +5,7 @@ node_modules
 /playwright-report
 
 # Models are hosted elsewhere (see README); these copies are for local work
-/static/models/
+/models/
 # Test photos belong to their photographers and stay local
 /tests/photos/
 

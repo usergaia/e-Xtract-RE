@@ -1,5 +1,6 @@
 /**
- * Every word the app says, by screen. Quotes from other sites live in data/, not here.
+ * Every word the app says, by screen. Names of devices and parts, descriptions of our
+ * sources and quotes from other sites live in data/.
  * Style: short, plain, sentence case, contractions, no jargon.
  */
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
@@ -148,8 +149,7 @@ export const text = {
 		youtube: 'Search on YouTube',
 		failed: 'Couldn’t load the guides',
 		failedHelp: 'Check your connection and try again.',
-		needModel: 'Enter your device model first.',
-		customBuilt: 'Desktop PC'
+		needModel: 'Enter your device model first.'
 	},
 	editor: {
 		addTitle: 'Mark the part',

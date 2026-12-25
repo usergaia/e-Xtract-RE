@@ -14,6 +14,8 @@
 	--green-bright: #4fd879;
 	--on-green: #0b140c;
 	--yellow: #f9f047;
+	/* The photo behind the parts that are lit up. */
+	--dimmed: brightness(0.42) saturate(0.7);
 	--radius: 8px;
 	--radius-large: 14px;
 	--gutter: clamp(20px, 5vw, 72px);
