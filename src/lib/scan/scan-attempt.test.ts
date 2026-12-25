@@ -16,7 +16,9 @@ const RESULT: ScanResult = {
 function setUp(scan: (request: ScanRequest) => Promise<ScanResult>, openPhoto = async () => makePhoto()) {
 	const scanner: Scanner = { isDownloaded: async () => true, scan: vi.fn(scan), dispose: vi.fn() };
 	const free = vi.fn();
-	return { attempt: new ScanAttempt(openPhoto, () => scanner, free), scanner, free };
+	const hasNewVersion = vi.fn(async () => false);
+	const attempt = new ScanAttempt({ openPhoto, getScanner: () => scanner, freeScanner: free, hasNewVersion });
+	return { attempt, scanner, free, hasNewVersion };
 }
 
 describe('ScanAttempt', () => {
@@ -52,6 +54,13 @@ describe('ScanAttempt', () => {
 		works = true;
 		expect(await attempt.retry(model)).toEqual(RESULT.detections);
 		expect(attempt.error).toBeNull();
+	});
+
+	it('blames a new version instead of the connection when there is one', async () => {
+		const { attempt, hasNewVersion } = setUp(() => Promise.reject(new ScanError('download-failed')));
+		hasNewVersion.mockResolvedValue(true);
+		await attempt.start(file, model);
+		expect([attempt.running, attempt.error]).toEqual([false, 'new-version']);
 	});
 
 	it('calls anything unexpected a stopped scanner', async () => {

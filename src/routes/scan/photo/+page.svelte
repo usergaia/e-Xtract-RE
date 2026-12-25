@@ -1,6 +1,7 @@
 <script lang="ts">
-	import { onDestroy, tick } from 'svelte';
+	import { onDestroy } from 'svelte';
 	import { goto } from '$app/navigation';
+	import { updated } from '$app/state';
 	import type { Detection } from '#lib/contracts/scanner.ts';
 	import { MODELS } from '#lib/data/models.ts';
 	import { loadPhoto } from '#lib/photo/load-photo.ts';
@@ -10,7 +11,7 @@
 	import ScanProgress from '#lib/scan/ScanProgress.svelte';
 	import { ScanAttempt } from '#lib/scan/scan-attempt.svelte.ts';
 	import ScanScreen from '#lib/scan/ScanScreen.svelte';
-	import { focusHeading } from '#lib/scan/screen-changes.svelte.ts';
+	import { focusHeadingSoon } from '#lib/scan/screen-changes.svelte.ts';
 	import { session } from '#lib/scan/session.svelte.ts';
 	import SplitView from '#lib/scan/SplitView.svelte';
 	import { disposeScanner, getScanner } from '#lib/scan/the-scanner.ts';
@@ -18,28 +19,32 @@
 
 	let { data } = $props();
 	const model = $derived(MODELS[data.device]);
-	const attempt = new ScanAttempt(loadPhoto, getScanner, disposeScanner);
+	const attempt = new ScanAttempt({
+		openPhoto: loadPhoto,
+		getScanner,
+		freeScanner: disposeScanner,
+		hasNewVersion: () => updated.check()
+	});
 	onDestroy(() => {
 		attempt.cancel();
 		disposeScanner();
 	});
 
 	async function follow(scanning: Promise<Detection[] | null>) {
-		void tick().then(focusHeading);
+		void focusHeadingSoon();
 		const detections = await scanning;
-		if (detections && attempt.photo) {
-			await session.begin(attempt.photo, detections);
-			await goto(leftToCheck(session.parts).length ? '/scan/check' : '/scan/parts');
-		} else if (attempt.error) {
-			await tick();
-			focusHeading();
-		}
+		const { photo, error } = attempt;
+		if (error) await focusHeadingSoon();
+		if (!detections || !photo) return;
+		await session.begin(photo, detections);
+		// Cancelled, or left this screen, while the scan was being saved.
+		if (attempt.photo !== photo) return;
+		await goto(leftToCheck(session.parts).length ? '/scan/check' : '/scan/parts');
 	}
 
 	async function cancel() {
 		attempt.cancel();
-		await tick();
-		focusHeading();
+		await focusHeadingSoon();
 	}
 </script>
 

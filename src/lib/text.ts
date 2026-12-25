@@ -70,9 +70,11 @@ export const text = {
 		scanning: 'Looking for parts',
 		staysHere: 'Your photo stays on your device.',
 		cancel: 'Cancel',
-		retry: 'Try again'
+		retry: 'Try again',
+		reload: 'Reload'
 	},
 	scanErrors: {
+		'new-version': 'Reload to get the new version of e-Xtract.',
 		'download-failed': 'The scanner couldn’t download. Check your connection and try again.',
 		'unreadable-photo': 'That photo couldn’t be opened. Try another one.',
 		'out-of-memory': 'Your device ran out of memory. Close other tabs and try again.',
