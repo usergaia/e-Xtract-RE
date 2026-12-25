@@ -71,5 +71,7 @@ about half of the browser tests are skipped, and the list says so.
 Any host for static files works if it sends the headers in `static/_headers`: scanning on several cores
 needs the first two. No file of the finished site is over 25 MB, the limit of Cloudflare.
 
-Cloudflare Workers publishes `main`, as `wrangler.jsonc` says. Its build command is `pnpm build`, its deploy
-command `npx wrangler deploy`, and the build variable `PNPM_VERSION` has to be `12.18.0`.
+Cloudflare Pages publishes `main` at https://extract-re.pages.dev. Its build command is `pnpm build`, its
+output directory `build`, and the environment variable `PNPM_VERSION` has to be `12.18.0`.
+
+Addresses ending in `workers.dev` don't work: Hugging Face refuses to send them the models.
