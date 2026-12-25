@@ -7,5 +7,7 @@
 	"assets": {
 		"directory": "./build",
 		"not_found_handling": "404-page"
-	}
+	},
+	// Pull requests get a test version of the site. Cloudflare needs this block, also when it is empty.
+	"previews": {}
 }
