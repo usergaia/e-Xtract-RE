@@ -8,7 +8,7 @@
 	import PlanChoice from '#lib/scan/PlanChoice.svelte';
 	import PlanHelp from '#lib/scan/PlanHelp.svelte';
 	import ScanScreen from '#lib/scan/ScanScreen.svelte';
-	import { leaveTo, openedPart } from '#lib/scan/screen-changes.svelte.ts';
+	import { focusHeadingSoon, leaveTo, openedPart } from '#lib/scan/screen-changes.svelte.ts';
 	import { session } from '#lib/scan/session.svelte.ts';
 	import { text } from '#lib/text.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -22,7 +22,11 @@
 
 	async function remove() {
 		removed = part;
-		const undo = session.removePart(part.id);
+		const putBack = session.removePart(part.id);
+		const undo = () => {
+			putBack();
+			void focusHeadingSoon();
+		};
 		notices.show(text.parts.removed(fullName(part)), { undo, stays: true });
 		await leaveTo('/scan/parts');
 	}

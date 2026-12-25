@@ -4,6 +4,7 @@
 	import type { Scan } from '#lib/contracts/storage.ts';
 	import { leftToCheck } from '#lib/scan/part-changes.ts';
 	import PastScan from '#lib/scan/PastScan.svelte';
+	import { focusHeadingSoon } from '#lib/scan/screen-changes.svelte.ts';
 	import { session } from '#lib/scan/session.svelte.ts';
 	import { text } from '#lib/text.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -28,13 +29,15 @@
 		await goto(leftToCheck(scan.parts).length ? '/scan/check' : '/scan/parts');
 	}
 
+	/** The button that was pressed is gone, so the focus needs a new place. */
+	const showResult = () => refresh().then(focusHeadingSoon);
 	const showProblem = () => notices.show(text.app.problem);
 
 	async function remove(scan: Scan) {
 		try {
 			const bringBack = await session.forget(scan);
-			await refresh();
-			notices.show(text.scans.removed, { undo: () => void bringBack().then(refresh, showProblem) });
+			await showResult();
+			notices.show(text.scans.removed, { undo: () => void bringBack().then(showResult, showProblem) });
 		} catch {
 			showProblem();
 		}
@@ -42,6 +45,8 @@
 </script>
 
 <svelte:head><title>{text.app.title(text.scans.title)}</title></svelte:head>
+<!-- Scans may have been changed or deleted in another tab. -->
+<svelte:document onvisibilitychange={() => void (document.visibilityState === 'visible' && refresh())} />
 
 <div class="wrap">
 	<h1>{text.scans.title}</h1>
