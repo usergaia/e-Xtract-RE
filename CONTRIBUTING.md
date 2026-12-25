@@ -69,4 +69,7 @@ about half of the browser tests are skipped, and the list says so.
 ## Hosting
 
 Any host for static files works if it sends the headers in `static/_headers`: scanning on several cores
-needs the first two. No file of the finished site is over 25 MB, the limit of Cloudflare Pages.
+needs the first two. No file of the finished site is over 25 MB, the limit of Cloudflare.
+
+Cloudflare Workers publishes `main`, as `wrangler.jsonc` says. Its build command is `pnpm build`, its deploy
+command `npx wrangler deploy`, and the build variable `PNPM_VERSION` has to be `12.18.0`.
