@@ -14,13 +14,24 @@
 				<Logo />
 				<p>{text.app.privacy}</p>
 			</div>
+
 			<nav aria-label={text.app.footerNav}>
 				<a href="/#how">{text.nav.how}</a>
 				<a href="/scans">{text.nav.scans}</a>
 				<a href="/sources">{text.nav.sources}</a>
 				<a href="/credits">{text.nav.credits}</a>
 			</nav>
+
 			<p class="small">{text.app.nonCommercial}</p>
+
+			<p class="small">
+				{text.app.creditsTo}
+				<a href="https://github.com/Thesis-Phaethon"
+				target="_blank"
+				rel="noopener noreferrer">
+					{text.app.phaethonMentioned}
+				</a>.
+			</p>
 		</div>
 	{:else}
 		<p class="wrap line">{text.app.privacy}</p>

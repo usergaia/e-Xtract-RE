@@ -22,7 +22,9 @@ export const text = {
 		notFoundHelp: 'The link may be old, or the address has a typo.',
 		problem: 'Something went wrong',
 		problemHelp: 'Reload the page to try again.',
-		goHome: 'Go to the home page'
+		goHome: 'Go to the home page',
+		creditsTo: 'Built upon the original work of',
+		phaethonMentioned: 'Phaethon'
 	},
 	nav: { how: 'How it works', scans: 'Past scans', sources: 'Sources', credits: 'Photo credits' },
 	home: {
@@ -130,7 +132,7 @@ export const text = {
 		},
 		prices: 'See prices on Carousell',
 		maps: 'Open Google Maps',
-		denr: 'E-waste advice from DENR',
+		usepa: 'E-Waste Recycling Guide from the US EPA',
 		next: (part: string) => `Next: ${part}`,
 		all: 'All parts'
 	},
