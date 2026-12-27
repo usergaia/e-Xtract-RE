@@ -1,8 +1,8 @@
 const query = encodeURIComponent;
 
 export const RECYCLING_MAP = `https://www.google.com/maps/search/?api=1&query=${query('e-waste recycling near me')}`;
-export const DENR_EWASTE =
-	'https://denr.gov.ph/news-events/denr-emb-pushes-for-safe-responsible-e-waste-disposal/';
+export const US_EPA_EWASTE =
+	'https://www.epa.gov/recycle/electronics-donation-and-recycling?trk=article-ssr-frontend-pulse_little-text-block';
 export const IFIXIT_HOME = 'https://www.ifixit.com/';
 export const WIKIDATA_HOME = 'https://www.wikidata.org/';
 export const SIMPLE_WIKIPEDIA_HOME = 'https://simple.wikipedia.org/';

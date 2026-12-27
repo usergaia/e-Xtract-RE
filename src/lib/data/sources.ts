@@ -1,5 +1,5 @@
 import { EPA_BATTERIES, IFIXIT_SWOLLEN_BATTERY, LENOVO_POWER_SUPPLY } from './advice.ts';
-import { DENR_EWASTE, IFIXIT_HOME, RECYCLING_MAP, SIMPLE_WIKIPEDIA_HOME, WIKIDATA_HOME } from './links.ts';
+import { US_EPA_EWASTE, IFIXIT_HOME, RECYCLING_MAP, SIMPLE_WIKIPEDIA_HOME, WIKIDATA_HOME } from './links.ts';
 
 /** The short list on the home page. */
 export const HOME_SOURCES = [
@@ -57,9 +57,9 @@ export const SOURCES = [
 	},
 	{
 		topic: 'Drop-off',
-		name: 'DENR',
-		url: DENR_EWASTE,
-		use: 'E-waste collection in the Philippines',
+		name: 'US EPA',
+		url: US_EPA_EWASTE,
+		use: 'E-waste collection in the United States',
 		terms: 'Link'
 	}
 ];

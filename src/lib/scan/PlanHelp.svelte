@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { DeviceId, Part } from '#lib/contracts/part.ts';
 	import { DEVICES } from '#lib/data/devices.ts';
-	import { carousellSearch, DENR_EWASTE, RECYCLING_MAP } from '#lib/data/links.ts';
+	import { carousellSearch, US_EPA_EWASTE, RECYCLING_MAP } from '#lib/data/links.ts';
 	import { adviceFor, PARTS } from '#lib/data/parts.ts';
 	import { text } from '#lib/text.ts';
 	import Button from '#lib/ui/Button.svelte';
@@ -21,7 +21,7 @@
 	{#if disposal}<SourceNote advice={disposal} />{/if}
 	<div>
 		<Button href={RECYCLING_MAP}>{text.part.maps}</Button>
-		<ExternalLink href={DENR_EWASTE}>{text.part.denr}</ExternalLink>
+		<ExternalLink href={US_EPA_EWASTE}>{text.part.usepa}</ExternalLink>
 	</div>
 {/if}
 
